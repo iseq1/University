@@ -1,0 +1,13 @@
+web3==7.12.0
+py-solc-x==2.0.4
+eth-tester[py-evm]==0.13.0b1
+streamlit==1.45.1
+SQLAlchemy==2.0.41
+pydantic==2.11.5
+pydantic-settings==2.9.1
+python-dotenv==1.1.0
+pandas==2.2.3
+numpy==2.2.6
+matplotlib==3.10.3
+plotly==6.1.2
+pytest==8.3.5

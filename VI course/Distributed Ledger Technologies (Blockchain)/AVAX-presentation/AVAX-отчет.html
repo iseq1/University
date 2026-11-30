@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="ru" data-theme="apple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="report-agent">
+<title>Avalanche (AVAX): исследовательский отчёт</title>
+<script>
+  /* Выбранная читателем схема применяется до первой отрисовки — без мигания. */
+  (function () {
+    try {
+      var saved = localStorage.getItem("report-theme");
+      if (saved && /^(apple|bold|tech|editorial)$/.test(saved)) {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (e) {}
+  })();
+</script>
+<style>
+/* ================================================================
+   ТОКЕНЫ. Шрифты — только системные стеки (документ не ходит в CDN).
+   ================================================================ */
+:root {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Charter", "Georgia", "PT Serif", "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Типографическая шкала в pt — одинакова на экране и на бумаге. */
+  --fs-base: 11pt;
+  --fs-small: 9.5pt;
+  --fs-code: 9pt;
+  --fs-h1: 24pt;
+  --fs-h2: 16pt;
+  --fs-h3: 13pt;
+  --fs-h4: 11.5pt;
+  --lh: 1.6;
+  --lh-tight: 1.25;
+  --space: 0.8rem;          /* базовый вертикальный ритм между блоками */
+
+  /* Поля листа = поля @page: строка на экране той же длины, что в PDF. */
+  --page-width: 210mm;
+  --page-pad-x: 18mm;
+  --page-pad-y: 20mm;
+  --toolbar-h: 52px;
+
+  /* Минимал (по умолчанию) */
+  color-scheme: light;
+  --backdrop: #eef0f3;
+  --paper: #ffffff;
+  --text: #1d1d1f;
+  --text-2: #3a3a3e;
+  --muted: #6e6e73;
+  --accent: #0060c7;
+  --accent-soft: rgba(0, 96, 199, 0.08);
+  --rule: #e2e3e8;
+  --surface: #f5f6f8;
+  --zebra: #fafafb;
+  --font-body: var(--font-sans);
+  --font-head: var(--font-sans);
+  --head-weight: 700;
+  --head-tracking: -0.01em;
+  --toolbar-bg: rgba(255, 255, 255, 0.82);
+  --toolbar-border: rgba(0, 0, 0, 0.08);
+  --shadow-page: 0 1px 3px rgba(0, 0, 0, 0.06), 0 12px 40px rgba(0, 0, 0, 0.08);
+  --chart-1: #0060c7; --chart-2: #00a3a3; --chart-3: #f08c2e; --chart-4: #8250df; --chart-5: #2f9e5b; --chart-6: #d64545;
+}
+
+/* Деловая: тёмно-синий + золото, антиква в заголовках */
+html[data-theme="bold"] {
+  color-scheme: dark;
+  --backdrop: #070b16;
+  --paper: #0f1629;
+  --text: #ece6d2;
+  --text-2: #cfc8b0;
+  --muted: #958e76;
+  --accent: #d4b25a;
+  --accent-soft: rgba(212, 178, 90, 0.12);
+  --rule: rgba(212, 178, 90, 0.2);
+  --surface: #151e36;
+  --zebra: rgba(255, 255, 255, 0.02);
+  --font-head: var(--font-serif);
+  --head-weight: 700;
+  --head-tracking: 0;
+  --toolbar-bg: rgba(10, 15, 30, 0.82);
+  --toolbar-border: rgba(212, 178, 90, 0.18);
+  --shadow-page: 0 18px 60px rgba(0, 0, 0, 0.45);
+  --chart-1: #d4b25a; --chart-2: #6aa5ff; --chart-3: #4cd38a; --chart-4: #e8846a; --chart-5: #b591ff; --chart-6: #7fd1c7;
+}
+
+/* Техно: тёмный терминал, моноширинные заголовки */
+html[data-theme="tech"] {
+  color-scheme: dark;
+  --backdrop: #060807;
+  --paper: #0d1110;
+  --text: #d6f3e2;
+  --text-2: #a6cdb7;
+  --muted: #6b8a78;
+  --accent: #3ff08a;
+  --accent-soft: rgba(63, 240, 138, 0.08);
+  --rule: rgba(63, 240, 138, 0.16);
+  --surface: #131a17;
+  --zebra: rgba(63, 240, 138, 0.025);
+  --font-head: var(--font-mono);
+  --head-weight: 600;
+  --head-tracking: -0.02em;
+  --toolbar-bg: rgba(8, 11, 10, 0.85);
+  --toolbar-border: rgba(63, 240, 138, 0.18);
+  --shadow-page: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --chart-1: #3ff08a; --chart-2: #2ad4c8; --chart-3: #f0b44c; --chart-4: #6aa5ff; --chart-5: #ff7a6e; --chart-6: #c792ea;
+}
+
+/* Журнальная: кремовая бумага, антиква, красный акцент */
+html[data-theme="editorial"] {
+  color-scheme: light;
+  --backdrop: #e6dfd1;
+  --paper: #fbf8f1;
+  --text: #1a1712;
+  --text-2: #3f392f;
+  --muted: #6b6252;
+  --accent: #b23121;
+  --accent-soft: rgba(178, 49, 33, 0.07);
+  --rule: rgba(26, 23, 18, 0.16);
+  --surface: #f3ede1;
+  --zebra: rgba(26, 23, 18, 0.025);
+  --font-body: var(--font-serif);
+  --font-head: var(--font-serif);
+  --head-weight: 800;
+  --head-tracking: -0.01em;
+  --toolbar-bg: rgba(251, 248, 241, 0.88);
+  --toolbar-border: rgba(26, 23, 18, 0.12);
+  --shadow-page: 0 10px 30px rgba(0, 0, 0, 0.1);
+  --chart-1: #b23121; --chart-2: #1f4e79; --chart-3: #c98a2b; --chart-4: #2e7d5b; --chart-5: #6b4c9a; --chart-6: #6b6252;
+}
+
+/* ================================================================
+   БАЗА
+   ================================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  font-size: var(--fs-base);
+  background: var(--backdrop);
+  scroll-padding-top: calc(var(--toolbar-h) + 12px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--backdrop);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: var(--lh);
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+  transition: background-color .2s ease, color .2s ease;
+}
+::selection { background: var(--accent-soft); }
+
+/* ================================================================
+   ТУЛБАР (только экран)
+   ================================================================ */
+.toolbar {
+  position: sticky; top: 0; z-index: 10;
+  height: var(--toolbar-h);
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--toolbar-border);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  font-family: var(--font-sans);
+}
+.toolbar-inner {
+  height: 100%; max-width: calc(var(--page-width) + 64px); margin: 0 auto; padding: 0 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.toolbar-title {
+  flex: 1; min-width: 0; font-size: 9.5pt; font-weight: 600; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.themes { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--accent-soft); }
+.theme-btn {
+  font: 600 8.5pt/1 var(--font-sans); color: var(--text-2); cursor: pointer;
+  border: 0; border-radius: 999px; background: transparent;
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px;
+  transition: background-color .15s ease, color .15s ease;
+}
+.theme-btn:hover { color: var(--text); }
+.theme-btn[aria-checked="true"] { background: var(--paper); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.swatch-apple { background: linear-gradient(135deg, #ffffff 50%, #0060c7 50%); }
+.swatch-bold { background: linear-gradient(135deg, #0f1629 50%, #d4b25a 50%); }
+.swatch-tech { background: linear-gradient(135deg, #0d1110 50%, #3ff08a 50%); }
+.swatch-editorial { background: linear-gradient(135deg, #fbf8f1 50%, #b23121 50%); }
+.theme-btn:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ================================================================
+   ЛИСТ: на экране — A4-ширина с теми же полями, что и в печати
+   ================================================================ */
+.sheet {
+  width: var(--page-width); max-width: 100%;
+  margin: 28px auto 64px;
+  padding: var(--page-pad-y) var(--page-pad-x);
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: var(--shadow-page);
+}
+
+/* Шапка документа */
+.doc-header { margin-bottom: calc(var(--space) * 2); padding-bottom: var(--space); border-bottom: 2px solid var(--accent); }
+.doc-kicker {
+  margin: 0 0 .5rem; font: 700 8pt/1.2 var(--font-sans);
+  letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+}
+.doc-title {
+  margin: 0 0 .6rem; font-family: var(--font-head); font-size: var(--fs-h1);
+  font-weight: var(--head-weight); letter-spacing: var(--head-tracking); line-height: 1.15;
+  color: var(--text); text-wrap: balance;
+}
+.doc-meta {
+  display: flex; flex-wrap: wrap; gap: .2rem .6rem;
+  font: 400 var(--fs-small)/1.4 var(--font-sans); color: var(--muted);
+}
+.doc-meta > * + *::before { content: "·"; margin-right: .6rem; }
+
+/* Оглавление */
+.toc {
+  margin: 0 0 calc(var(--space) * 2.5); padding: 1rem 1.25rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-family: var(--font-sans);
+}
+.toc-title {
+  margin: 0 0 .5rem; font: 700 8pt/1.2 var(--font-sans);
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+.toc > ol > li { counter-increment: toc; margin: .25rem 0; font-weight: 600; font-size: 10pt; }
+.toc > ol > li > a::before { content: counter(toc) ".\00a0\00a0"; color: var(--accent); font-variant-numeric: tabular-nums; }
+.toc ol ol { margin: .15rem 0 .35rem 1.5rem; }
+.toc ol ol li { font-weight: 400; font-size: 9.5pt; margin: .1rem 0; }
+.toc a { color: var(--text); text-decoration: none; }
+.toc ol ol a { color: var(--text-2); }
+.toc a:hover { color: var(--accent); }
+.toc a.active { color: var(--accent); }
+
+/* Широкий экран: оглавление — закреплённый сайдбар слева от листа,
+   лист смещается вправо. Во встраивании без собственного скролла
+   (auto-height iframe, класс `is-embedded`) фиксация бессмысленна —
+   оглавление остаётся карточкой в потоке. */
+@media screen and (min-width: 1280px) {
+  html:not(.is-embedded) .has-toc .sheet { margin-left: calc(50% - 105mm + 140px); margin-right: auto; }
+  html:not(.is-embedded) .has-toc .toolbar-inner { max-width: calc(var(--page-width) + 284px + 32px); }
+  html:not(.is-embedded) .has-toc .toc {
+    position: fixed; z-index: 5;
+    top: calc(var(--toolbar-h) + 28px); bottom: 24px;
+    left: calc(50% - 105mm - 144px); width: 260px;
+    margin: 0; overflow-y: auto; scrollbar-width: thin;
+    background: var(--paper); box-shadow: var(--shadow-page); border-color: transparent;
+  }
+  html:not(.is-embedded) .has-toc .toc a {
+    display: block; margin-left: -.6rem; padding: .15rem 0 .15rem .5rem;
+    border-left: 2px solid transparent; border-radius: 2px;
+  }
+  html:not(.is-embedded) .has-toc .toc a.active { border-left-color: var(--accent); }
+}
+
+/* ================================================================
+   КОНТЕНТ
+   ================================================================ */
+.content > :first-child { margin-top: 0; }
+h2, h3, h4, h5, h6 {
+  font-family: var(--font-head); font-weight: var(--head-weight);
+  letter-spacing: var(--head-tracking); line-height: var(--lh-tight);
+  color: var(--text); position: relative; text-wrap: balance;
+}
+h2 { font-size: var(--fs-h2); margin: calc(var(--space) * 2.6) 0 var(--space); padding-bottom: .35rem; border-bottom: 1px solid var(--rule); }
+h3 { font-size: var(--fs-h3); margin: calc(var(--space) * 2) 0 calc(var(--space) * .7); }
+h4 { font-size: var(--fs-h4); margin: calc(var(--space) * 1.6) 0 calc(var(--space) * .5); }
+h5, h6 {
+  font: 700 var(--fs-small)/1.3 var(--font-sans); margin: calc(var(--space) * 1.4) 0 calc(var(--space) * .4);
+  letter-spacing: .08em; text-transform: uppercase; color: var(--text-2);
+}
+.section:first-child > h2 { margin-top: 0; }
+.anchor {
+  margin-left: .4em; color: var(--muted); text-decoration: none; font-weight: 400;
+  opacity: 0; transition: opacity .15s ease;
+}
+.anchor::before { content: "#"; }
+h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+
+p { margin: 0 0 var(--space); }
+strong { font-weight: 700; color: var(--text); }
+a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: calc(var(--space) * 2) 0; }
+img { display: block; max-width: 100%; height: auto; margin: var(--space) auto; border-radius: 4px; }
+
+ul, ol { margin: 0 0 var(--space); padding-left: 1.4rem; }
+li { margin: .25rem 0; }
+li > p { margin-bottom: .4rem; }
+li > ul, li > ol { margin: .25rem 0 .25rem; }
+li::marker { color: var(--accent); }
+.contains-task-list { list-style: none; padding-left: .2rem; }
+.task-list-item-checkbox { accent-color: var(--accent); margin: 0 .5em 0 0; vertical-align: -1px; }
+
+blockquote {
+  margin: 0 0 var(--space); padding: .15rem 0 .15rem 1rem;
+  border-left: 3px solid var(--accent); color: var(--text-2);
+}
+blockquote > :last-child { margin-bottom: 0; }
+
+.callout {
+  --c: #2f6fdb;
+  margin: 0 0 var(--space); padding: .7rem 1rem;
+  border-left: 4px solid var(--c); border-radius: 0 6px 6px 0;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--c) 9%, var(--paper));
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout-title { margin: 0 0 .3rem; font: 700 8.5pt/1.3 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.callout-tip { --c: #1f9254; }
+.callout-important { --c: #8250df; }
+.callout-warning { --c: #b7791f; }
+.callout-caution { --c: #cf3a2e; }
+html[data-theme="bold"] .callout, html[data-theme="tech"] .callout { --c: #6aa5ff; }
+html[data-theme="bold"] .callout-tip, html[data-theme="tech"] .callout-tip { --c: #4cd38a; }
+html[data-theme="bold"] .callout-important, html[data-theme="tech"] .callout-important { --c: #b591ff; }
+html[data-theme="bold"] .callout-warning, html[data-theme="tech"] .callout-warning { --c: #f0b44c; }
+html[data-theme="bold"] .callout-caution, html[data-theme="tech"] .callout-caution { --c: #ff7a6e; }
+
+code { font-family: var(--font-mono); font-size: .88em; }
+:not(pre) > code {
+  padding: .08em .35em; border-radius: 4px;
+  background: var(--accent-soft); color: var(--text);
+  overflow-wrap: anywhere;
+}
+pre {
+  margin: 0 0 var(--space); padding: .75rem 1rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 6px;
+  font-size: var(--fs-code); line-height: 1.5; overflow-x: auto; tab-size: 4;
+}
+pre code { font-size: inherit; color: var(--text); }
+pre[data-lang]::before {
+  content: attr(data-lang); display: block; margin-bottom: .45rem;
+  font: 700 7.5pt/1 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+}
+
+.table-wrap { margin: 0 0 calc(var(--space) * 1.25); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.45; }
+th, td { padding: .45rem .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+thead th {
+  font-family: var(--font-sans); font-weight: 700; color: var(--text);
+  background: var(--surface); border-bottom: 1.5px solid var(--accent);
+}
+tbody tr:nth-child(even) { background: var(--zebra); }
+td a { overflow-wrap: anywhere; }
+th.num, td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Источники: компактный нумерованный список */
+.sources ul, .sources ol { list-style: none; padding: 0; counter-reset: src; font-size: 10pt; }
+.sources li { counter-increment: src; position: relative; padding-left: 2rem; margin: .45rem 0; color: var(--text-2); }
+.sources li::before {
+  content: counter(src); position: absolute; left: 0; top: .1rem;
+  min-width: 1.4rem; padding: 0 .3rem; border-radius: 4px; text-align: center;
+  font: 700 8pt/1.5 var(--font-sans); color: var(--accent); background: var(--accent-soft);
+}
+.sources a { overflow-wrap: anywhere; }
+
+/* Краткое резюме: выделенная карточка — читателю, который смотрит
+   только выводы, не нужно искать их в тексте. */
+.summary {
+  margin: 0 0 calc(var(--space) * 2); padding: 1rem 1.25rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--rule);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 8px;
+}
+.summary > h2 {
+  margin: 0 0 .5rem; padding: 0; border: 0;
+  font: 700 8.5pt/1.3 var(--font-sans); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent);
+}
+.summary > :last-child { margin-bottom: 0; }
+.summary li { margin: .35rem 0; }
+.summary strong { color: var(--text); }
+
+/* Ключевые цифры: 1–6 карточек, по 2–4 в ряд. Flex, а не grid с
+   auto-fit: его не понимает WeasyPrint, которым отчёт печатают в PDF. */
+.metrics { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 calc(var(--space) * 1.5); }
+.metric {
+  flex: 1 1 150px; min-width: 0;
+  padding: .8rem 1rem .75rem; background: var(--paper);
+  border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 6px;
+}
+.metrics[data-count="4"] .metric { flex-basis: 130px; }
+.metric p { margin: 0; }
+.metric-value {
+  font: var(--head-weight) 20pt/1.1 var(--font-head); letter-spacing: -.01em;
+  color: var(--accent); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.metric-label { margin-top: .35rem !important; font: 500 9.5pt/1.35 var(--font-sans); color: var(--text); }
+.metric-note { margin-top: .2rem !important; font: 400 8.5pt/1.35 var(--font-sans); color: var(--muted); }
+
+/* Графики: SVG рисуется на сервере, цвета — из переменных темы. */
+.chart {
+  margin: calc(var(--space) * 1.25) 0 calc(var(--space) * 1.5); padding: .9rem 1rem .75rem;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 8px;
+}
+.chart-title { margin: 0 0 .6rem; font: 700 10pt/1.35 var(--font-sans); color: var(--text); }
+.chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* На телефоне график не сжимается до нечитаемого кегля — карточка
+   прокручивается по горизонтали. */
+@media screen and (max-width: 600px) {
+  .chart { overflow-x: auto; }
+  .chart-svg { min-width: 520px; }
+}
+.chart-svg text { font-family: var(--font-sans); }
+.chart-source { margin: .5rem 0 0; font: 400 8.5pt/1.4 var(--font-sans); color: var(--muted); }
+.chart .t-tick { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .t-label, .chart .t-legend { fill: var(--text-2); }
+.chart .t-value { fill: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart .t-on { fill: #fff; font-weight: 700; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .axis { stroke: var(--muted); stroke-width: 1; }
+.chart .line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { stroke: var(--paper); stroke-width: 1.5; }
+.chart .slice { stroke: var(--paper); stroke-width: 2; }
+.chart .f1 { fill: var(--chart-1); } .chart .s1 { stroke: var(--chart-1); }
+.chart .f2 { fill: var(--chart-2); } .chart .s2 { stroke: var(--chart-2); }
+.chart .f3 { fill: var(--chart-3); } .chart .s3 { stroke: var(--chart-3); }
+.chart .f4 { fill: var(--chart-4); } .chart .s4 { stroke: var(--chart-4); }
+.chart .f5 { fill: var(--chart-5); } .chart .s5 { stroke: var(--chart-5); }
+.chart .f6 { fill: var(--chart-6); } .chart .s6 { stroke: var(--chart-6); }
+/* В тёмных темах подписи на ярких сегментах читаются тёмным цветом. */
+html[data-theme="bold"] .chart .t-on, html[data-theme="tech"] .chart .t-on { fill: var(--paper); }
+
+/* Сноски */
+.footnotes-sep { margin-top: calc(var(--space) * 2.5); }
+.footnotes { font-size: var(--fs-small); color: var(--text-2); }
+.footnotes ol { padding-left: 1.2rem; }
+.footnote-ref a, .footnote-backref { text-decoration: none; }
+.footnote-ref { font-size: .75em; line-height: 0; }
+
+/* ================================================================
+   УЗКИЕ ЭКРАНЫ: лист на всю ширину, 16px поля
+   ================================================================ */
+@media (max-width: 860px) {
+  .sheet { width: 100%; margin: 0; padding: 28px 16px 48px; border-radius: 0; box-shadow: none; }
+  .toolbar-inner { padding: 0 12px; gap: 8px; }
+  .theme-btn .label { display: none; }
+  .theme-btn { padding: 7px; }
+}
+@media (max-width: 480px) { .toolbar-title { display: none; } .toolbar-inner { justify-content: space-between; } }
+
+/* ================================================================
+   ПЕЧАТЬ / PDF: A4 книжная, поля = поля листа на экране.
+   Тёмные схемы печатаются на белой бумаге, сохраняя акцент и шрифты.
+   ================================================================ */
+@page {
+  size: A4 portrait;
+  margin: 18mm 18mm 20mm;
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Segoe UI", Arial, sans-serif; color: #8a8a8f; }
+}
+/* Альбомный лист для очень широких таблиц (`.table-landscape`). */
+@page landscape {
+  size: A4 landscape;
+  margin: 15mm 18mm 18mm;
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Segoe UI", Arial, sans-serif; color: #8a8a8f; }
+}
+@media print {
+  html[data-theme] {
+    color-scheme: light;
+    --backdrop: #ffffff;
+    --paper: #ffffff;
+    --zebra: transparent;
+  }
+  html[data-theme="bold"] {
+    --text: #151a2c; --text-2: #343a4f; --muted: #6b6f7e;
+    --accent: #8a6a1f; --accent-soft: #f6f0de; --rule: #e1dbc9; --surface: #f7f5ef;
+  }
+  html[data-theme="tech"] {
+    --text: #0f1a14; --text-2: #2a3a31; --muted: #5a6b61;
+    --accent: #0b7a3e; --accent-soft: #e6f4ec; --rule: #d3e2d9; --surface: #f2f7f4;
+  }
+  html[data-theme="editorial"] { --surface: #f7f3eb; }
+  html[data-theme="bold"] { --chart-1: #8a6a1f; --chart-2: #2f6fdb; --chart-3: #1f9254; --chart-4: #c0553a; --chart-5: #8250df; --chart-6: #2a8a80; }
+  html[data-theme="tech"] { --chart-1: #0b7a3e; --chart-2: #12838a; --chart-3: #b7791f; --chart-4: #2f6fdb; --chart-5: #cf3a2e; --chart-6: #8250df; }
+  html[data-theme="bold"] .callout, html[data-theme="tech"] .callout { --c: #2f6fdb; }
+  html[data-theme="bold"] .callout-tip, html[data-theme="tech"] .callout-tip { --c: #1f9254; }
+  html[data-theme="bold"] .callout-important, html[data-theme="tech"] .callout-important { --c: #8250df; }
+  html[data-theme="bold"] .callout-warning, html[data-theme="tech"] .callout-warning { --c: #b7791f; }
+  html[data-theme="bold"] .callout-caution, html[data-theme="tech"] .callout-caution { --c: #cf3a2e; }
+
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #fff; }
+  .toolbar, .anchor { display: none !important; }
+  .sheet { width: auto; max-width: none; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: none; }
+
+  /* Длинное оглавление — на титульной странице, текст — со следующей. */
+  .toc-break .toc { break-after: page; }
+
+  /* Заголовок не остаётся последней строкой страницы: резервируем под
+     ним место (Chrome не всегда соблюдает break-after: avoid). */
+  h2, h3, h4, h5, h6 { break-after: avoid; break-inside: avoid; }
+  h2::after, h3::after, h4::after { content: ""; display: block; height: 4.5rem; margin-bottom: -4.5rem; }
+
+  p, li, dd { orphans: 3; widows: 3; }
+  blockquote, .callout, .summary, .chart, .metric, img, tr, .toc li, .sources li, .footnotes li { break-inside: avoid; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  /* На листе прокрутки нет: широкую таблицу ужимаем, длинные слова
+     переносим по слогам, в том числе без пробелов (хеши, ID, ссылки).
+     Числовым колонкам на экране хватает nowrap, на листе он распирает
+     таблицу за край страницы, поэтому в печати отменяется. Ширины
+     колонок таблиц с девяти колонок считает fixed-лейаут, который не
+     зависит от контента: самая широкая таблица гарантированно
+     вписывается в лист. Самые широкие уходят на альбомный лист. */
+  .table-wrap table { max-width: 100%; }
+  th, td { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+  th.num, td.num { white-space: normal; }
+  .table-wide table { font-size: 8pt; }
+  .table-wide th, .table-wide td { padding: .35rem .4rem; }
+  .table-xwide table, .table-landscape table { table-layout: fixed; font-size: 7.5pt; line-height: 1.35; }
+  .table-xwide th, .table-xwide td, .table-landscape th, .table-landscape td { padding: .3rem .3rem; }
+  .table-landscape, .page-landscape { page: landscape; }
+  thead { display: table-header-group; }
+  tfoot { display: table-footer-group; }
+
+  a { color: var(--accent); }
+  /* На бумаге ссылку не открыть — у источников печатаем сам URL. */
+  .sources a[href^="http"]::after {
+    content: attr(href); display: block;
+    font: 7.5pt/1.4 var(--font-mono); color: var(--muted); overflow-wrap: anywhere;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body class="has-toc toc-break">
+<header class="toolbar">
+  <div class="toolbar-inner">
+    <span class="toolbar-title">Avalanche (AVAX): исследовательский отчёт</span>
+    <div class="themes" role="radiogroup" aria-label="Цветовая схема">
+      <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-value="apple" title="Минимал"><span class="swatch swatch-apple"></span><span class="label">Минимал</span></button>
+      <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-value="bold" title="Деловая"><span class="swatch swatch-bold"></span><span class="label">Деловая</span></button>
+      <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-value="tech" title="Техно"><span class="swatch swatch-tech"></span><span class="label">Техно</span></button>
+      <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-value="editorial" title="Журнальная"><span class="swatch swatch-editorial"></span><span class="label">Журнальная</span></button>
+    </div>
+  </div>
+</header>
+<main class="sheet">
+  <header class="doc-header">
+    <p class="doc-kicker">Исследовательский отчёт</p>
+    <h1 class="doc-title">Avalanche (AVAX): исследовательский отчёт</h1>
+    <div class="doc-meta"><time datetime="2026-11-20">20 ноября 2026</time><span>≈ 28 мин чтения</span></div>
+  </header>
+  <nav class="toc" aria-labelledby="toc-title"><p class="toc-title" id="toc-title">Содержание</p><ol><li><a href="#краткое-резюме">Краткое резюме</a></li><li><a href="#1-определения-история-создатели">1. Определения, история, создатели</a></li><li><a href="#2-архитектура-и-децентрализация">2. Архитектура и децентрализация</a><ol><li><a href="#21-три-встроенных-блокчейна-primary-network">2.1. Три встроенных блокчейна (Primary Network)</a></li><li><a href="#22-сабнеты-subnets-avalanche-l1-как-аналог-шардинга">2.2. Сабнеты (Subnets / Avalanche L1) как аналог шардинга</a></li><li><a href="#23-уровень-децентрализации-и-типизация-узлов">2.3. Уровень децентрализации и типизация узлов</a></li></ol></li><li><a href="#3-производительность">3. Производительность</a><ol><li><a href="#31-заявленные-и-реальные-показатели">3.1. Заявленные и реальные показатели</a></li><li><a href="#32-понятие-гарантированного-фиксирования">3.2. Понятие «гарантированного фиксирования»</a></li></ol></li><li><a href="#4-интероперабельность">4. Интероперабельность</a><ol><li><a href="#41-мосты">4.1. Мосты</a></li><li><a href="#42-протоколы-межсетевого-взаимодействия">4.2. Протоколы межсетевого взаимодействия</a></li><li><a href="#43-экосистемные-интеграции">4.3. Экосистемные интеграции</a></li></ol></li><li><a href="#5-консенсус-и-управление">5. Консенсус и управление</a><ol><li><a href="#51-семейство-протоколов-snow">5.1. Семейство протоколов Snow</a></li><li><a href="#52-отличие-от-классических-и-nakamoto-консенсусов">5.2. Отличие от классических и Nakamoto-консенсусов</a></li><li><a href="#53-управление-сетью">5.3. Управление сетью</a></li></ol></li><li><a href="#6-токеномика">6. Токеномика</a><ol><li><a href="#61-эмиссия-и-распределение">6.1. Эмиссия и распределение</a></li><li><a href="#62-дефляционный-механизм">6.2. Дефляционный механизм</a></li><li><a href="#63-стейкинг-и-доходность">6.3. Стейкинг и доходность</a></li><li><a href="#64-обеспечение-ценности-токена">6.4. Обеспечение ценности токена</a></li></ol></li><li><a href="#7-смарт-контракты">7. Смарт-контракты</a><ol><li><a href="#71-поддерживаемые-виртуальные-машины">7.1. Поддерживаемые виртуальные машины</a></li><li><a href="#72-языки-программирования">7.2. Языки программирования</a></li><li><a href="#73-безопасность-и-уязвимости-экосистемы">7.3. Безопасность и уязвимости экосистемы</a></li></ol></li><li><a href="#8-аналитические-выводы">8. Аналитические выводы</a><ol><li><a href="#81-преимущества">8.1. Преимущества</a></li><li><a href="#82-недостатки-и-риски">8.2. Недостатки и риски</a></li><li><a href="#83-итоговая-оценка">8.3. Итоговая оценка</a></li></ol></li><li><a href="#источники">Источники</a></li></ol></nav>
+  <article class="content">
+<section class="section summary">
+<h2 id="краткое-резюме">Краткое резюме<a class="anchor" href="#краткое-резюме" aria-hidden="true"></a></h2>
+<ul>
+<li>Avalanche — PoS-блокчейн для смарт-контрактов и создания кастомных L1 (сабнетов), запущен 21 сентября 2020 года компанией Ava Labs (основатели: Эмин Гюн Сирер, Кевин Секники, Маофан «Тед» Инь). Протокол консенсуса впервые опубликован анонимно («Team Rocket») 16–18 мая 2018 года в whitepaper «Snowflake to Avalanche».</li>
+<li>Архитектура — три встроенных блокчейна Primary Network: X-Chain (активы), C-Chain (EVM-совместимые смарт-контракты), P-Chain (валидаторы, стейкинг, сабнеты) — плюс неограниченное число сабнетов (Subnets / Avalanche L1), выступающих аналогом шардинга и позволяющих кастомные виртуальные машины и собственные правила.</li>
+<li>Заявленная производительность: до 4 500 TPS (теоретически; официально не подтверждается с апреля 2024), финализация ~1–2 секунды. Реальные показатели заметно ниже: ~3,5 TPS на C-Chain, ~15,5 TPS с учётом сабнетов (данные ~ начала 2026 года).</li>
+<li>Консенсус — семейство протоколов Snow (Slush, Snowflake, Snowball, Snowman++): вероятностный BFT, лидерless, на основе повторной случайной выборки валидаторов и метастабильности; гарантирует безопасность в асинхронной сети, но живость — только при возобновлении синхронности.</li>
+<li>Токен AVAX: максимальная эмиссия 720 млн; комиссии сжигаются (дефляционное давление); стейкинг — от 2 000 AVAX для валидатора, от 25 AVAX для делегатора; слэшинга нет.</li>
+<li>Ключевые вехи: ICO — июль 2020 ($42 млн); раунд $230 млн (Polychain, Three Arrows Capital, июнь/сентябрь 2021); Avalanche9000/Etna (декабрь 2024, снижение стоимости запуска L1 на ~99,9% и комиссий C-Chain на ~99%); Granite (ноябрь 2025, блоки &lt;1 с); Helicon (сентябрь 2026, continuous execution, снижение минимального стейкинга с 336 до 48 часов); первый spot AVAX ETF от VanEck на Nasdaq (26 января 2026).</li>
+<li>17 марта 2026 SEC и CFTC официально назвали AVAX «цифровым товаром».</li>
+<li>Основные риски: отсутствие слэшинга (нет наказаний для злонамеренных валидаторов), риск централизации, фрагментация безопасности сабнетов, уязвимости мостов и смарт-контрактов (крупнейший инцидент 2023 года — Stars Arena, ~$3 млн), конкуренция с Ethereum L2 и Solana.</li>
+</ul>
+<div class="metrics" data-count="4"><div class="metric"><p class="metric-value">4 500</p><p class="metric-label">макс. TPS (теоретически)</p><p class="metric-note">официально не подтверждается с апреля 2024</p></div><div class="metric"><p class="metric-value">&lt;1 сек</p><p class="metric-label">время финализации</p><p class="metric-note">заявленное</p></div><div class="metric"><p class="metric-value">720 млн</p><p class="metric-label">максимальная эмиссия AVAX</p></div><div class="metric"><p class="metric-value">2 000 AVAX</p><p class="metric-label">мин. стейк валидатора</p></div></div>
+</section>
+<section class="section">
+<h2 id="1-определения-история-создатели">1. Определения, история, создатели<a class="anchor" href="#1-определения-история-создатели" aria-hidden="true"></a></h2>
+<p>Avalanche (AVAX) — блокчейн-платформа первого уровня (L1) с открытым исходным кодом, позиционируемая как конкурент Ethereum для DeFi-приложений, NFT, игр и выпуска кастомных блокчейнов. Платформа заявляет решение «блокчейн-трилеммы» — одновременное достижение масштабируемости, безопасности и децентрализации.</p>
+<p>История проекта начинается с публикации 16–18 мая 2018 года анонимным автором под псевдонимом «Team Rocket» whitepaper «Snowflake to Avalanche: A Novel Metastable Consensus Protocol Family for Cryptocurrencies» (распространён через IPFS/IRC). Протокол был формализован исследователями Корнеллского университета в 2019 году под руководством профессора Эмина Гюна Сирера. В 2018 году Сирер основал компанию Ava Labs вместе с Кевином Секники (COO, ранее работал в NASA и Microsoft) и Маофаном «Тедом» Инем (главный архитектор). Штаб-квартира расположена в Нью-Йорке (офис рядом с Финансовым округом Манхэттена — для контактов с банками), также упоминается офис в Майами; Avalanche Foundation зарегистрирована в Сингапуре. Код был открыт (open-source) в марте 2020 года.</p>
+<p>Хронология финансирования: seed-раунд $5,94 млн (февраль 2019, инвесторы — a16z, Polychain, MetaStable, а также Balaji Srinivasan и Naval Ravikant); $12 млн приватная продажа (июнь 2020, Initialized, Galaxy Digital, Bitmain, NGC, Dragonfly); публичный ICO в июле 2020 года — $42 млн (по другим данным, $60 млн с учётом Galaxy Digital и Bitmain; также упоминается продажа 72 млн токенов за 5 часов на $12 млн летом 2020 года); раунд $230 млн в июне–сентябре 2021 года (Polychain, Three Arrows Capital). Всего привлечено $535,97 млн за 8 раундов. Дополнительно: фонд Blizzard — $200 млн (ноябрь 2021, инвесторы Polychain, Three Arrows, Dragonfly, CMS); Avalanche9000 — токенсейл $250 млн (декабрь 2024, Galaxy, Dragonfly, ParaFi); в феврале 2025 — SkyBridge ($300 млн); в октябре 2025 — инвесторы Барта Смита ($675 млн). Мейннет запущен 21–22 сентября 2020 года. ICO-цена AVAX — $0,50.</p>
+<p>Важные события на сети: Avalanche Rush — программа стимулирования DeFi на $180 млн (август 2021, привлекла Aave и Curve); апгрейд Apricot Phase 4 (активирован 22 сентября 2021, снижение комиссий, кроссчейн-переводы между блокчейнами); апгрейд Cortina (27 апреля 2023, перевод X-Chain на линейный консенсус Snowman, запуск Avalanche Warp Messaging); Avalanche9000/Etna (активация мейннета 16 декабря 2024); Granite (ноябрь 2025, блоки &lt;1 с); Helicon (22 сентября 2026).</p>
+<p>Известные интеграции и партнёрства: Deloitte (платформа Close As You Go для страховых выплат, ноябрь 2021); Mastercard; 21Shares ETP на SIX Swiss Exchange (с 19 ноября 2021); SK Planet (Южная Корея, подсеть UPTN); игровые L1 Henesys (MapleStory Universe от Nexon, запуск май 2025, 100M+ транзакций, 479 536 активных кошельков) и FIFA Blockchain (запуск май 2025); Wyoming FRNT стабильная монета на Avalanche (август 2025); VanEck spot AVAX ETF на Nasdaq (26 января 2026); Record Financial — запись музыкальных роялти (январь 2026); JPM Onyx (пилот с WisdomTree/Apollo), Citi (токенизированные депозиты), BlackRock BUIDL, Franklin Templeton, Intain (~$28 млрд активов, партнёрство с FIS). В апреле 2025 Ava Labs внесла $1 млн в PAC Трампа.</p>
+</section>
+<section class="section">
+<h2 id="2-архитектура-и-децентрализация">2. Архитектура и децентрализация<a class="anchor" href="#2-архитектура-и-децентрализация" aria-hidden="true"></a></h2>
+<h3 id="21-три-встроенных-блокчейна-primary-network">2.1. Три встроенных блокчейна (Primary Network)<a class="anchor" href="#21-три-встроенных-блокчейна-primary-network" aria-hidden="true"></a></h3>
+<p>Primary Network — это совокупность трёх встроенных блокчейнов, которые обязаны валидировать все валидаторы сети:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Блокчейн</th>
+<th>Назначение</th>
+<th>Виртуальная машина</th>
+<th>Консенсус</th>
+<th>Формат адресов</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X-Chain (Exchange Chain)</td>
+<td>Создание и обмен цифровых активов (Avalanche Native Tokens), включая AVAX</td>
+<td>Avalanche Virtual Machine (AVM)</td>
+<td>Avalanche (DAG)</td>
+<td><code>X-...</code></td>
+</tr>
+<tr>
+<td>C-Chain (Contract Chain)</td>
+<td>EVM-совместимые смарт-контракты, DeFi, dApps</td>
+<td>Coreth, с апгрейда Helicon — Continuous Execution VM</td>
+<td>Snowman (линейный)</td>
+<td><code>0x...</code></td>
+</tr>
+<tr>
+<td>P-Chain (Platform Chain)</td>
+<td>Валидаторы, стейкинг, создание L1/сабнетов, координация</td>
+<td>Platform Virtual Machine</td>
+<td>Snowman (линейный)</td>
+<td><code>P-...</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>X-Chain изначально использовала DAG-структуру (направленный ациклический граф) без блоков, где каждая вершина представляла транзакцию. Апгрейд Cortina (27 апреля 2023) перевёл X-Chain на линейный консенсус Snowman, что позволило реализовать Avalanche Warp Messaging. Комиссии на X-Chain фиксированные (~0,001 AVAX), на C-Chain — динамические (~0,004725 AVAX), P-Chain не поддерживает прямую отправку токенов. C-Chain совместима с MetaMask (Chain ID 43114 для мейннета, 43113 для тестнета Fuji), использует механизм EIP-1559.</p>
+<h3 id="22-сабнеты-subnets-avalanche-l1-как-аналог-шардинга">2.2. Сабнеты (Subnets / Avalanche L1) как аналог шардинга<a class="anchor" href="#22-сабнеты-subnets-avalanche-l1-как-аналог-шардинга" aria-hidden="true"></a></h3>
+<p>Сабнет (Subnets, с апгрейда Etna переименованы в Avalanche L1) — это суверенный набор валидаторов, обеспечивающий работу одного или нескольких кастомных блокчейнов. Каждый сабнет имеет собственный исполняемый код, хранилище, правила безопасности и требования к валидаторам (включая приватные сабнеты с KYC/AML и геозонированием). Все валидаторы Primary Network обязаны валидировать её блокчейны, но не обязаны валидировать какие-либо сабнеты. Создание сабнета стоило 0,01 AVAX; до апгрейда Etna валидатору сабнета требовался стейк 2 000 AVAX.</p>
+<p>Сабнеты — это горизонтальное масштабирование: вместо одного общего блокчейна каждый сабнет обрабатывает свои транзакции параллельно, что снимает ограничение пропускной способности единой цепи. Архитектура описывается как «сеть сетей» (network of networks), а сабнеты сравниваются с шардами или парачейнами Polkadot. Межсетевое взаимодействие обеспечивается протоколом Avalanche Warp Messaging (AWM), основанном на BLS-мультиподписях и Merkle-деревьях, поверх которого работают Interchain Messaging (ICM, реализован через инструмент Teleporter) и Interchain Token Transfer (ICTT). Рекорд ICM — ~15 400 транзакций/день (11 января 2026).</p>
+<p>По состоянию на начало 2026 года активно более 50 L1, включая игровые (Henesys/MapleStory, GUNZ/Off The Grid — миграция 16,8 млн кошельков, Beam — 4,5 млн адресов), DeFi (Dexalot — CLOB, 400M+ транзакций) и институциональные (Intain, JPM Onyx, Citi). Более 500 L1 находилось в разработке на конец 2024 года.</p>
+<h3 id="23-уровень-децентрализации-и-типизация-узлов">2.3. Уровень децентрализации и типизация узлов<a class="anchor" href="#23-уровень-децентрализации-и-типизация-узлов" aria-hidden="true"></a></h3>
+<p>Сеть поддерживает от ~610 до ~1 500 валидаторов в разное время (610–615 валидаторов по данным конца 2026 года; 1 311 активных валидаторов на 17 марта 2022 года; ~1 200 валидаторов упоминаются для 2025 года). Коэффициент Накамото — 27 (то есть для нарушения сети потребуется скомпрометировать 27 валидаторов). Утверждается порог централизации 80% (для атаки на сеть требуется контроль ~80% валидаторов, в отличие от 51% у PoW-сетей).</p>
+<p>Требования к валидатору: стейк 2 000 AVAX (для Primary Network; для сабнетов после Etna — динамическая плата, минимум 512 nAVAX/сек, ~1,33 AVAX/мес), 8-ядерный CPU с частотой от 2 ГГц, 16 ГБ RAM, от 200 ГБ диска (позднее — 1 ТБ SSD), скорость соединения от 30 Мбит/с (позднее — 100+ Мбит/с), Ubuntu ≥18.04 или macOS ≥Catalina, IPv4/IPv6. До апгрейда Helicon (сентябрь 2026) требовался аптайм 80%, после — 90%; минимальный срок стейкинга снижен с 336 до 48 часов, введено авто-продление стейкинга (с opt-out).</p>
+<p>Ограничения децентрализации: отсутствие слэшинга означает, что злонамеренные валидаторы не несут материальной ответственности, что снижает экономическую безопасность. Отмечается риск централизации из-за высокого порога входа для валидаторов Primary Network и зависимости от ключевых фигур команды.</p>
+</section>
+<section class="section">
+<h2 id="3-производительность">3. Производительность<a class="anchor" href="#3-производительность" aria-hidden="true"></a></h2>
+<h3 id="31-заявленные-и-реальные-показатели">3.1. Заявленные и реальные показатели<a class="anchor" href="#31-заявленные-и-реальные-показатели" aria-hidden="true"></a></h3>
+<p>Заявленные характеристики сети: до 4 500 TPS (теоретически — до 6 500 TPS по данным Bloomberg), финализация менее 1 секунды («суб-секундная»), время блока ~0,86–2 секунды. Однако официально показатель 4 500 TPS не подтверждается с апреля 2024 года. Реальные данные (конец 2026 года): TPS за час — 3,73 tx/s, максимальный за 100 блоков — 241,3, теоретический — 1 191; финализация — 2 секунды.</p>
+<p>Сравнение с конкурентами (реальные/теоретические показатели, ~начало 2026 года):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Сеть</th>
+<th>Теоретический TPS</th>
+<th>Реальный TPS</th>
+<th>Финальность</th>
+<th>Тип</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Avalanche</td>
+<td>4 500–6 500</td>
+<td>3,5 (C-Chain), 15,5 (с сабнетами)</td>
+<td>~1–2 сек</td>
+<td>L1, PoS</td>
+</tr>
+<tr>
+<td>Ethereum</td>
+<td>119</td>
+<td>12–15</td>
+<td>~12–15 мин</td>
+<td>L1, PoS</td>
+</tr>
+<tr>
+<td>Solana</td>
+<td>65 000</td>
+<td>2 000–4 000 (без vote-транзакций — &lt;1 000)</td>
+<td>400 мс</td>
+<td>L1, PoH</td>
+</tr>
+<tr>
+<td>Algorand</td>
+<td>6 000–10 000</td>
+<td>~30</td>
+<td>~3 сек</td>
+<td>L1, Pure PoS</td>
+</tr>
+<tr>
+<td>Internet Computer</td>
+<td>11 500</td>
+<td>~6 000</td>
+<td>~1 сек</td>
+<td>L1, permissioned</td>
+</tr>
+<tr>
+<td>Cardano</td>
+<td>386</td>
+<td>~2</td>
+<td>2–25 мин</td>
+<td>L1, PoS</td>
+</tr>
+<tr>
+<td>Bitcoin</td>
+<td>—</td>
+<td>3–7</td>
+<td>~60 мин</td>
+<td>L1, PoW</td>
+</tr>
+<tr>
+<td>Aptos</td>
+<td>160 000 (тест)</td>
+<td>300–800</td>
+<td>900 мс</td>
+<td>L1, BFT</td>
+</tr>
+<tr>
+<td>Sui</td>
+<td>100 000+ (тест)</td>
+<td>200–500</td>
+<td>480 мс</td>
+<td>L1, BFT</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Для сравнения, Visa обрабатывает 1 700–24 000 транзакций/сек (теоретически до 65 000), Mastercard — ~5 000, SWIFT — ~500.</p>
+<figure class="chart chart-hbar"><figcaption class="chart-title">Реальные TPS: Avalanche vs конкуренты (начало 2026)</figcaption><svg class="chart-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 206" font-family="Segoe UI, Arial, Helvetica, sans-serif" role="img" aria-label="Реальные TPS: Avalanche vs конкуренты (начало 2026)"><text class="t-label" fill="#3a3a3e" x="158.7" y="22" font-size="11.5" text-anchor="end"><tspan x="158.7" dy="0">Solana</tspan></text><rect class="f1" fill="#0060c7" x="170.7" y="10" width="213.2" height="16" rx="2"/><text class="t-value" fill="#1d1d1f" font-weight="600" x="388.9" y="22" font-size="11" text-anchor="start">3 000</text><text class="t-label" fill="#3a3a3e" x="158.7" y="50" font-size="11.5" text-anchor="end"><tspan x="158.7" dy="0">ICP</tspan></text><rect class="f1" fill="#0060c7" x="170.7" y="38" width="426.3" height="16" rx="2"/><text class="t-value" fill="#1d1d1f" font-weight="600" x="602" y="50" font-size="11" text-anchor="start">6 000</text><text class="t-label" fill="#3a3a3e" x="158.7" y="78" font-size="11.5" text-anchor="end"><tspan x="158.7" dy="0">Avalanche (с сабнетами)</tspan></text><rect class="f1" fill="#0060c7" x="170.7" y="66" width="1.1" height="16" rx="2"/><text class="t-value" fill="#1d1d1f" font-weight="600" x="176.8" y="78" font-size="11" text-anchor="start">15,5</text><text class="t-label" fill="#3a3a3e" x="158.7" y="106" font-size="11.5" text-anchor="end"><tspan x="158.7" dy="0">Algorand</tspan></text><rect class="f1" fill="#0060c7" x="170.7" y="94" width="2.1" height="16" rx="2"/><text class="t-value" fill="#1d1d1f" font-weight="600" x="177.8" y="106" font-size="11" text-anchor="start">30</text><text class="t-label" fill="#3a3a3e" x="158.7" y="134" font-size="11.5" text-anchor="end"><tspan x="158.7" dy="0">Ethereum</tspan></text><rect class="f1" fill="#0060c7" x="170.7" y="122" width="1" height="16" rx="2"/><text class="t-value" fill="#1d1d1f" font-weight="600" x="176.7" y="134" font-size="11" text-anchor="start">14</text><text class="t-label" fill="#3a3a3e" x="158.7" y="162" font-size="11.5" text-anchor="end"><tspan x="158.7" dy="0">Cardano</tspan></text><rect class="f1" fill="#0060c7" x="170.7" y="150" width="0.8" height="16" rx="2"/><text class="t-value" fill="#1d1d1f" font-weight="600" x="175.8" y="162" font-size="11" text-anchor="start">2</text><text class="t-label" fill="#3a3a3e" x="158.7" y="190" font-size="11.5" text-anchor="end"><tspan x="158.7" dy="0">Avalanche (C-Chain)</tspan></text><rect class="f1" fill="#0060c7" x="170.7" y="178" width="0.8" height="16" rx="2"/><text class="t-value" fill="#1d1d1f" font-weight="600" x="175.9" y="190" font-size="11" text-anchor="start">3,5</text><line class="axis" stroke="#6e6e73" stroke-width="1" x1="170.7" y1="4" x2="170.7" y2="200"/></svg><p class="chart-source">Источник: <a href="https://coincodex.com" target="_blank" rel="noopener noreferrer">CoinCodex</a></p></figure>
+<h3 id="32-понятие-гарантированного-фиксирования">3.2. Понятие «гарантированного фиксирования»<a class="anchor" href="#32-понятие-гарантированного-фиксирования" aria-hidden="true"></a></h3>
+<p>Финализация в Avalanche — вероятностная (как и в классических BFT-протоколах, но с иным механизмом): транзакция считается финализированной после того, как достаточное число раундов случайной выборки валидаторов подтвердило её, и вероятность отмены становится пренебрежимо малой. В отличие от Bitcoin, где финализация вероятностная и растёт с числом подтверждений (рекомендуется 6 блоков, ~60 минут), Avalanche достигает практической финализации за 1–2 секунды. Это означает, что после подтверждения транзакция не может быть отменена или реорганизована без контроля подавляющей доли сети (~80% — порог, о котором заявляет проект).</p>
+<p>«Гарантированное фиксирование» (time to finality) — ключевое отличие от классических консенсусов: протокол гарантирует безопасность (согласованность) при асинхронности сети, но не живость (как Paxos); живость восстанавливается при возобновлении синхронности. Для сравнения: Ethereum — ~15 минут (2 эпохи), Bitcoin — ~60 минут (6 подтверждений), BNB Chain — 1 секунда, EOS — 2–3 секунды. Рекордный показатель финализации Avalanche — 0,15 секунды. При этом отмечается, что для платежей решающее значение имеет именно финальность, а не сырой TPS.</p>
+</section>
+<section class="section">
+<h2 id="4-интероперабельность">4. Интероперабельность<a class="anchor" href="#4-интероперабельность" aria-hidden="true"></a></h2>
+<h3 id="41-мосты">4.1. Мосты<a class="anchor" href="#41-мосты" aria-hidden="true"></a></h3>
+<p>Первым мостом был Avalanche-Ethereum Bridge (AEB, начало 2021 года, на базе ChainBridge) для ERC-20/721 токенов. В июле 2021 года он был заменён на Avalanche Bridge (AB): примерно в 5 раз дешевле, использовал Intel SGX Enclave, поддерживал BTC и ETH. Комиссии: ETH/BTC→AVAX — ~$3; AVAX→ETH — эфириумная комиссия + константа; AVAX→BTC — $20 + комиссия BTC. Ограничение — только Ethereum и Bitcoin. Сейчас официальный мост — Core Bridge от Ava Labs (поддерживает Ethereum, Bitcoin через расширение Core; даёт ребейты AVAX за транзакции &gt;$75).</p>
+<p>Альтернативные мосты: Stargate (крупнейший по TVL, единые пулы ликвидности, ~8 сетей), Synapse (19+ сетей, $42B+ переведено), Jumper (агрегатор: 19+ сетей, 33 DEX, 14 мостов), MetaMask Bridge (Ethereum, Avalanche, BSC, Polygon, Optimism, Arbitrum; комиссия 0,875%). Axelar интегрирован в июле 2021 года: 45+ сетей, Avalanche — 2-й по использованию source chain (108 000+ транзакций) и 3-й destination (75 000+ транзакций); Axelar GMP (анонсирован в марте 2022) позволяет вызов функций между цепями.</p>
+<p>Риски мостов задокументированы крупными инцидентами в отрасли: Ronin ($625 млн, март 2022 — централизация ключей, 4 из 9 валидаторов у Sky Mavis), Qubit Finance (~$80 млн, январь 2022 — ошибка валидации ввода), Poly Network ($611 млн, август 2021, средства возвращены — отсутствие контроля доступа между контрактами). Взлом Wormhole на $320 млн (2022) используется как пример уязвимости бриджей в целом.</p>
+<h3 id="42-протоколы-межсетевого-взаимодействия">4.2. Протоколы межсетевого взаимодействия<a class="anchor" href="#42-протоколы-межсетевого-взаимодействия" aria-hidden="true"></a></h3>
+<p>Avalanche Warp Messaging (AWM) — нативный протокол межсетевых сообщений между сабнетами, реализованный в апгрейде Cortina (27 апреля 2023). Основан на BLS-мультиподписях (валидаторы сабнета подписывают сообщение) и Merkle-дереве для верификации. Поверх AWM работают: Interchain Messaging (ICM, реализованный как инструмент Teleporter от Ava Labs, запущен 7 марта 2024 вместе с апгрейдом Durango), совместимый со Solidity, позволяющий передавать данные, NFT и оракулы между сабнетами, и Interchain Token Transfer (ICTT) для перемещения токенов. AWM устраняет риски централизованных token bridges, так как сообщения верифицируются валидаторами сабнетов, а не доверенными посредниками.</p>
+<h3 id="43-экосистемные-интеграции">4.3. Экосистемные интеграции<a class="anchor" href="#43-экосистемные-интеграции" aria-hidden="true"></a></h3>
+<p>Экосистема насчитывает 305–400+ проектов (DeFi, NFT, игры). Крупнейшие DeFi-протоколы: Aave, Benqi, Trader Joe, Pangolin, GMX, Curve, Platypus Finance. TVL сети: &gt;$1,3 млрд (конец 2021 года), $805 млн (27 апреля 2023, 302 DeFi-приложения, 7-е место среди DeFi-блокчейнов по DefiLlama), ~$1,54 млрд (май 2025), $890,3 млн (8 сентября 2024). Топ DeFi в 2024 году: AAVE V3 32,8%, Benqi 26,2%, GMX 7,5%. TVL в начале 2026 года — на уровне ~$846 млн (по другим данным, ~$3 млрд — противоречие в источниках; не удаётся установить точное значение).</p>
+<p>Институциональные партнёрства: Deloitte (страховые выплаты через FEMA), Mastercard, JPMorgan Onyx, Citi, Franklin Templeton, Intain (структурное финансирование, ~$28 млрд активов), VanEck (партнёры: ABN AMRO, DTCC, Securitize), AWS, FIFA, Konami (Resella), Homium (займы под недвижимость, Колорадо), Coachella Quests, TYB/Shopify, Spotify/Zillow/Canva (ChatGPT Apps). Spot AVAX ETF от VanEck запущен 26 января 2026 года.</p>
+</section>
+<section class="section">
+<h2 id="5-консенсус-и-управление">5. Консенсус и управление<a class="anchor" href="#5-консенсус-и-управление" aria-hidden="true"></a></h2>
+<h3 id="51-семейство-протоколов-snow">5.1. Семейство протоколов Snow<a class="anchor" href="#51-семейство-протоколов-snow" aria-hidden="true"></a></h3>
+<p>Avalanche использует семейство протоколов консенсуса, опубликованных в whitepaper «Snowflake to Avalanche» (Team Rocket, май 2018) и формализованных исследователями Корнелла в 2019 году. Семейство включает четыре механизма: Slush, Snowflake, Snowball и Avalanche. Это обобщение кворумных протоколов с параметризуемой вероятностью отказа, вдохновлённое алгоритмом Бен-Ора (1983). Общие допущения: асинхронная сеть, византийские отказы, невозможность подделки подписей. Критически важное свойство: протокол гарантирует безопасность (согласованность) в асинхронной сети, но не живость (как Paxos); живость обеспечивается при возобновлении синхронности.</p>
+<p>Механизм работы (аналогия со стадионом с красными/синими карточками): каждый узел при получении транзакции проводит случайную выборку (random subsampling) k других узлов сети и опрашивает их мнение о предпочтительной транзакции; если достаточное число узлов (порог α) согласно, узел переключается на это мнение; после β последовательных раундов согласия транзакция считается принятой. За счёт метастабильности система быстро «схлопывается» к единому мнению большинства. Протокол лидерless — нет выделенного лидера, все узлы равноправны.</p>
+<p>Snowflake — бинарное голосование с выборкой случайного подмножества k узлов (обобщение алгоритма Бен-Ора). Snowball добавляет счётчики конфликтов для выбора между конкурирующими вариантами. Avalanche — применение Snowball к DAG (направленному ациклическому графу) с транзитивным голосованием, где каждая вершина — транзакция; используется на X-Chain. Snowman — линейный вариант для блоков, применяется на P- и C-Chain. Snowman++ — модернизация, внедрённая апгрейдом Cortina как единый консенсус для всей сети (включая X-Chain). Frosty — протокол в разработке.</p>
+<p>Стейкинг и безопасность: валидаторы должны застейкать минимум 2 000 AVAX (для Primary Network), делегаторы — минимум 25 AVAX. Безопасность обеспечивается двумя механизмами: Proof of Uptime (требование аптайма 80%, после Helicon — 90%, для получения наград) и Proof of Correctness (корректное поведение в консенсусе). Слэшинга (штрафов за злонамеренное поведение) нет — это сознательное архитектурное решение, но оно создаёт риск: валидаторы не несут материальной ответственности за вред сети.</p>
+<p>Управление форками и конфликтами: в отличие от Bitcoin, где форки разрешаются экономической игрой (самая длинная цепь), в Avalanche конфликтующие транзакции разрешаются через повторные опросы — сеть быстро конвергирует к одной версии. Вероятностная природа консенсуса означает, что при контроле ~80% валидаторов (порог, заявляемый проектом; по другим оценкам — существенно ниже) возможна атака, но для этого требуется контроль большей доли сети, чем 51% в PoW.</p>
+<h3 id="52-отличие-от-классических-и-nakamoto-консенсусов">5.2. Отличие от классических и Nakamoto-консенсусов<a class="anchor" href="#52-отличие-от-классических-и-nakamoto-консенсусов" aria-hidden="true"></a></h3>
+<p>Сравнение трёх типов консенсуса (по материалам Gabriel Cardona, Ava Labs):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Классический (PBFT)</th>
+<th>Nakamoto (Bitcoin)</th>
+<th>Avalanche</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Финальность</td>
+<td>Быстрая</td>
+<td>~1 час (6 подтверждений)</td>
+<td>&lt;1 сек</td>
+</tr>
+<tr>
+<td>Пропускная способность</td>
+<td>Средняя</td>
+<td>3–7 TPS</td>
+<td>~4 500 TPS (теор.)</td>
+</tr>
+<tr>
+<td>Масштабируемость</td>
+<td>Низкая</td>
+<td>Высокая</td>
+<td>Высокая (10K–10M узлов)</td>
+</tr>
+<tr>
+<td>Децентрализация</td>
+<td>Низкая (permissioned)</td>
+<td>Высокая</td>
+<td>Высокая (permissionless)</td>
+</tr>
+<tr>
+<td>Энергоэффективность</td>
+<td>Высокая</td>
+<td>Низкая (~150 TWh/год)</td>
+<td>Высокая (PoS)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Критика протокола (из источников 2022 года): Влад Замфир (Ethereum Foundation) назвал его «худшим из двух миров», утверждая, что протокол не асинхронно безопасен и является вероятностным; Wired отмечала, что обещания «теоретические»; Георгиос Константопулос считал сравнение с Ethereum некорректным, поскольку AVAX запускался «с чистого листа», тогда как Ethereum требует &gt;200 ГБ для синхронизации ноды.</p>
+<h3 id="53-управление-сетью">5.3. Управление сетью<a class="anchor" href="#53-управление-сетью" aria-hidden="true"></a></h3>
+<p>Управление — on-chain через токен AVAX (Delegated Proof of Stake): держатели голосуют напрямую или делегируют валидаторам. Предложения касаются апгрейдов, комиссий и параметров сети; вес голоса пропорционален застейканным токенам. Решения обязательны к исполнению. Отмечаются риски: централизация власти у крупных стейкхолдеров, апатия избирателей, медленные решения при разногласиях. Процесс изменения сети формализован через ACP (Avalanche Community Proposals): 4 трека (Standards, Best Practices, Meta, Subnet), статусы от Proposed до Activated (активация через Avalanche Foundation и запуск ANC).</p>
+<p>Апгрейды сети (хронология): Apricot Phase 4 (22 сентября 2021, снижение комиссий); Cortina (27 апреля 2023, Snowman++ и AWM); Durango (7 марта 2024, Teleporter); Avalanche9000/Etna (мейннет — 16 декабря 2024, ACP-77 и ACP-125); Granite (ноябрь 2025, блоки &lt;1 с); Helicon (22 сентября 2026, Continuous Execution VM, снижение минимального стейкинга до 48 часов, авто-продление стейкинга, повышение требования аптайма до 90%, снижение инфляции на 0,5–1 п.п.).</p>
+</section>
+<section class="section">
+<h2 id="6-токеномика">6. Токеномика<a class="anchor" href="#6-токеномика" aria-hidden="true"></a></h2>
+<h3 id="61-эмиссия-и-распределение">6.1. Эмиссия и распределение<a class="anchor" href="#61-эмиссия-и-распределение" aria-hidden="true"></a></h3>
+<p>Максимальная эмиссия AVAX — 720 млн токенов (по данным Tokenomist — 714 863 577 с учётом сожжённых 5 136 423; в ряде источников фигурирует 715,75 млн). 360 млн было выпущено в Genesis Block, 360 млн распределяется как награды за стейкинг по уравнению протокола. Циркулирующее предложение: ~407 млн (ноябрь 2024), 436–446 млн (конец 2026 года, 62,4% от максимума; по Tokenomist — 77,95% разблокировано).</p>
+<p>Распределение токенов:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Аллокация</th>
+<th>Доля</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Награды за стейкинг</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>Команда</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>Avalanche Foundation</td>
+<td>9,26%</td>
+</tr>
+<tr>
+<td>Community &amp; Dev Endowment</td>
+<td>7%</td>
+</tr>
+<tr>
+<td>Strategic Partners</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>Private Sale</td>
+<td>3,5%</td>
+</tr>
+<tr>
+<td>Seed</td>
+<td>2,5%</td>
+</tr>
+<tr>
+<td>Airdrop (генезис)</td>
+<td>2,5% (18 млн, завершён)</td>
+</tr>
+<tr>
+<td>Public Sale (A1, A2, B)</td>
+<td>~10%</td>
+</tr>
+<tr>
+<td>Incentivized Testnet</td>
+<td>0,27%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Полное вестинг — до июля 2030 года. Разблокировки: 1,67 млн AVAX (~$11,5 млн) каждые 3 месяца до марта 2028 года (Foundation; ближайшие — декабрь 2026, март/июнь/сентябрь/декабрь 2027, март 2028). Аирдроп генезиса 18 млн AVAX (2,5%) распределялся ежеквартально с декабря 2020 года.</p>
+<h3 id="62-дефляционный-механизм">6.2. Дефляционный механизм<a class="anchor" href="#62-дефляционный-механизм" aria-hidden="true"></a></h3>
+<p>Все сетевые комиссии (на X-, C- и P-Chain) сжигаются (fee burning), что создаёт дефляционное давление. Сжигание составляет ~0,92% от эмиссии (по данным Tokenomist). При этом темп инфляции от наград за стейкинг выше темпа сжигания: инфляция на конец 2026 года — 2,48% (снижена апгрейдом Helicon на 0,5–1 п.п.). Чистый эффект — умеренная инфляция с тенденцией к снижению.</p>
+<h3 id="63-стейкинг-и-доходность">6.3. Стейкинг и доходность<a class="anchor" href="#63-стейкинг-и-доходность" aria-hidden="true"></a></h3>
+<p>Параметры стейкинга:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Валидатор</th>
+<th>Делегатор</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Минимальный стейк</td>
+<td>2 000 AVAX</td>
+<td>25 AVAX</td>
+</tr>
+<tr>
+<td>Минимальный срок</td>
+<td>48 часов (после Helicon; ранее 14 дней–1 год)</td>
+<td>48 часов</td>
+</tr>
+<tr>
+<td>Вознаграждение</td>
+<td>~7–11,57% годовых</td>
+<td>~7,1–9,8% (зависит от комиссии валидатора)</td>
+</tr>
+<tr>
+<td>Комиссия делегации</td>
+<td>—</td>
+<td>минимум 2% от наград</td>
+</tr>
+<tr>
+<td>Аптайм для наград</td>
+<td>90% (после Helicon; ранее 80%)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Макс. вес валидатора</td>
+<td>3 млн AVAX или 5× самостейк</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Стейкинг в сети: 215,85 млн AVAX (45,27% от циркулирующего предложения), ~44 тыс. стейкеров, 615 активных валидаторов, сумма стейка — $1,48–1,51 млрд. Награды выплачиваются в конце периода (lump sum), без авто-компаундинга; доходность растёт линейно с длительностью лока (мин. тир — 14 дней (до Helicon), макс. — 1 год). Слэшинга нет; риск — только лок средств.</p>
+<h3 id="64-обеспечение-ценности-токена">6.4. Обеспечение ценности токена<a class="anchor" href="#64-обеспечение-ценности-токена" aria-hidden="true"></a></h3>
+<p>Утилиты AVAX: оплата комиссий (сжигаются), стейкинг для безопасности и валидации (Proof of Uptime и Proof of Correctness), вес в управлении (governance), оплата в сабнетах, кроссчейн-мосты. Дополнительный спрос на AVAX создаётся через: плату валидаторов L1 после Etna (динамическая P-Chain плата, минимум 512 nAVAX/сек, ~1,33 AVAX/мес за валидатора); фонд Avalanche Multiverse — $290 млн (4 млн AVAX) на стимулирование экосистемы.</p>
+<p>Рыночные данные (конец 2026 года): цена ~$6,87–6,94 (изменения: −2,9% за 24 ч, −16,5% за 7 дней, −27% за месяц, −49,5% за год); рыночная капитализация $3,07–3,09 млрд (ранг #23–24); FDV $3,25–4,92 млрд (данные разнятся); объём за 24 ч — $104,63–226 млн. ATH $144,96–146,22 (9 апреля 2026 / 21 ноября 2021 — данные противоречивы), ATL $2,80 (23 декабря 2020). ROI от ICO: 13,85× (ICO-цена $0,50). Всего привлечено $535,97 млн (по другим данным $498 млн).</p>
+</section>
+<section class="section">
+<h2 id="7-смарт-контракты">7. Смарт-контракты<a class="anchor" href="#7-смарт-контракты" aria-hidden="true"></a></h2>
+<h3 id="71-поддерживаемые-виртуальные-машины">7.1. Поддерживаемые виртуальные машины<a class="anchor" href="#71-поддерживаемые-виртуальные-машины" aria-hidden="true"></a></h3>
+<p>C-Chain — EVM-совместимая виртуальная машина (Coreth, поддерживает Solidity, интерфейс Geth API, стандарты ERC-20/721/1155; с сентябрьского апгрейда Helicon — Continuous Execution VM с параллельными консенсусом и исполнением). Разработка на C-Chain ведётся стандартными Ethereum-инструментами: Remix, MetaMask, Hardhat, Truffle, Foundry, Brownie, OpenZeppelin.</p>
+<p>X-Chain использует Avalanche Virtual Machine (AVM) для нативных токенов Avalanche (Avalanche Native Tokens, по адресам <code>X-...</code>).</p>
+<p>VM можно писать на различных языках: rpcchainvm (go-plugin, gRPC) позволяет создавать кастомные VM на не-Golang языках. Для создания L1/сабнетов используется шаблонная Subnet-EVM (форк go-ethereum) и HyperSDK (средство для создания кастомных VM на Go/Rust). Публичные языки для смарт-контрактов: Solidity, Vyper, Yul, Huff (на C-Chain и EVM-сабнетах); на кастомных L1 возможны Rust и C++.</p>
+<h3 id="72-языки-программирования">7.2. Языки программирования<a class="anchor" href="#72-языки-программирования" aria-hidden="true"></a></h3>
+<p>Solidity — основной язык для C-Chain (объектно-ориентированный, статически типизированный, синтаксис близок к C++/JavaScript; используется в DeFi-протоколах Aave, Curve, Trader Joe). Поддерживается в MetaMask, Hardhat, Remix.</p>
+<p>Vyper — Python-подобный язык для EVM, ориентированный на безопасность и аудируемость: не поддерживает модификаторы, наследование, inline assembly, перегрузку функций и рекурсию, что упрощает аудит. Используется в протоколах типа Curve. Ограничения: меньше гибкости, меньшее комьюнити (примерно 10,3 тыс. .vy-файлов против 8,3 млн .sol на GitHub).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Язык</th>
+<th>Сети</th>
+<th>Плюсы</th>
+<th>Минусы</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solidity</td>
+<td>Ethereum, Avalanche C-Chain, BSC, Polygon</td>
+<td>Крупнейший пул разработчиков, библиотеки OpenZeppelin</td>
+<td>Риски безопасности (reentrancy), высокая стоимость аудита</td>
+</tr>
+<tr>
+<td>Vyper</td>
+<td>Ethereum, Avalanche C-Chain</td>
+<td>Максимальная аудируемость, низкий газ</td>
+<td>Меньше гибкости, меньше комьюнити</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td>Solana, Polkadot, NEAR, кастомные L1</td>
+<td>Память-безопасность (Ownership), высокий TPS</td>
+<td>Крутой порог входа, дорогой найм</td>
+</tr>
+<tr>
+<td>Yul/Yul+</td>
+<td>EVM, ewasm</td>
+<td>Оптимизация газа</td>
+<td>Мало экосистемы</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="73-безопасность-и-уязвимости-экосистемы">7.3. Безопасность и уязвимости экосистемы<a class="anchor" href="#73-безопасность-и-уязвимости-экосистемы" aria-hidden="true"></a></h3>
+<p>Avalanche использует вероятностный BFT-консенсус с порогом ~33% византийских валидаторов (стандартный для BFT-семейства, хотя проект заявляет более высокий порог централизации). Известные проблемы и инциденты:</p>
+<p><strong>Атаки на сеть и инфраструктуру:</strong></p>
+<ul>
+<li>Уязвимость, найденная Петером Силадьи (29 марта 2022): вредоносный пакет PeerList мог обрушить удалённую ноду; вариант с валидатором за 2 000 AVAX (~$40 000) — «мгновенная смерть сети»; патч выпущен, отчёт опубликован 8 сентября 2022.</li>
+<li>Остановка блоков 23 февраля 2024 из-за ошибки mempool/gossip (inscriptions edge-case); исправлена обновлением AvalancheGo 1.11.1 (24 февраля 2024).</li>
+<li>Взлом Discord-аккаунта (26 августа 2024) — фишинговые ссылки.</li>
+</ul>
+<p><strong>Крупные взломы смарт-контрактов на Avalanche (по данным <a href="http://De.Fi" target="_blank" rel="noopener noreferrer">De.Fi</a> Rekt Report и Rekt.news):</strong></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Дата</th>
+<th>Проект</th>
+<th>Тип атаки</th>
+<th>Ущерб</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Октябрь 2021</td>
+<td>Avaterra Finance</td>
+<td>Публичная mint-функция</td>
+<td>~$35 млн не указано точно</td>
+</tr>
+<tr>
+<td>Сентябрь 2021</td>
+<td>Vee.Finance</td>
+<td>Уязвимость контракта</td>
+<td>8 804,7 ETH + 213,93 BTC (~$35 млн)</td>
+</tr>
+<tr>
+<td>Ноябрь 2021</td>
+<td>Snowdog DAO</td>
+<td>Rug pull</td>
+<td>$30 млн (крупнейший рагпул в истории Avalanche)</td>
+</tr>
+<tr>
+<td>Ноябрь 2021</td>
+<td>SnowdogDAO</td>
+<td>Rug pull (форк Uniswap V2)</td>
+<td>$30 млн</td>
+</tr>
+<tr>
+<td>Май 2022</td>
+<td>Blizz Finance</td>
+<td>Oracle-атака (манипуляция через LUNA)</td>
+<td>TVL $8,28 млн обнулён</td>
+</tr>
+<tr>
+<td>Сентябрь 2022</td>
+<td>Nereus</td>
+<td>Flash loan</td>
+<td>~371 000 USDC</td>
+</tr>
+<tr>
+<td>Декабрь 2022</td>
+<td>Defrost Finance</td>
+<td>Утечка ключа / флеш-кредит</td>
+<td>&gt;$12 млн (V1), $173K (V2); возвращено</td>
+</tr>
+<tr>
+<td>Февраль 2023</td>
+<td>Platypus</td>
+<td>Flash loan, ошибка в emergencyWithdraw</td>
+<td>~$9 млн, возвращено ≥$2,4 млн</td>
+</tr>
+<tr>
+<td>Июль 2023</td>
+<td>Platypus</td>
+<td>Арбитражная атака</td>
+<td>~50 000 USDC</td>
+</tr>
+<tr>
+<td>Октябрь 2023</td>
+<td>Stars Arena</td>
+<td>Reentrancy</td>
+<td>266 103 AVAX (~$2,9–3 млн); возвращено ~90%</td>
+</tr>
+<tr>
+<td>Октябрь 2023</td>
+<td>Platypus</td>
+<td>Метод неизвестен</td>
+<td>~$2,2 млн; возвращено 90%</td>
+</tr>
+<tr>
+<td>Ноябрь 2024</td>
+<td>DeltaPrime</td>
+<td>Уязвимость контракта</td>
+<td>$4,75 млн</td>
+</tr>
+<tr>
+<td>Июль 2024</td>
+<td>DeltaPrime</td>
+<td>Эксплойт конфигурации</td>
+<td>$1 млн из 13 Prime-аккаунтов; возвращено $900K</td>
+</tr>
+<tr>
+<td>Апрель 2026</td>
+<td>Custom sAVAX Aave Rebalancer</td>
+<td>Публичная функция с произвольным call</td>
+<td>$64 000 заявлено; нетто-ущерб 0 (белая шляпа)</td>
+</tr>
+<tr>
+<td>Октябрь 2026</td>
+<td>Неименованный Safe Multisig 2-of-7</td>
+<td>Ошибочная конфигурация апрувов</td>
+<td>~$7,45 млн; MEV-бот перехватил, вернул за баунти</td>
+</tr>
+<tr>
+<td>Октябрь 2026</td>
+<td>TranchePool (Valinor Digital/Oatfi/Fence Finance)</td>
+<td>Ошибка логики расчётов</td>
+<td>$1,013 млн</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Инцидент Stars Arena (7 октября 2023) — крупнейший reentrancy-эксплойт на Avalanche в 2023 году: атакующий через изменение переменной ценообразования вывел 266 103 AVAX одной транзакцией; средства были переведены через FixedFloat; контракт переоткрыт после аудита, ~90% средств возвращено (239 493 AVAX + баунти 27 610 AVAX). Ранее (5 октября 2023) тот же эксплойтер украл ~$2 000; разработчики отрицали проблему, затем признали.</p>
+<p>Инцидент с Safe Multisig (26 октября 2026): ~$7,45 млн выведены через ERC-20 Allowance Misconfiguration; MEV-бот перехватил активы раньше злоумышленника (front-running); 27 октября 2026 оператор бота вернул средства владельцам, оставив себе 42 500 WAVAX (~$371 000) в качестве баунти.</p>
+<p>Аудит безопасности:Cyfrin (аудит смарт-контрактов на Solidity и Vyper, клиенты — финансовые институты, DAO, DeFi), BlockSec (специализация — USP-эксплойты, аудит Avalanche C-Chain и L1), CertiK (подчёркивается важность понимания консенсуса для аудита), Hacken (Security Score 59% на 20 ноября 2026: аудит 80%, баг-баунти 60%, максимум $100k).</p>
+</section>
+<section class="section">
+<h2 id="8-аналитические-выводы">8. Аналитические выводы<a class="anchor" href="#8-аналитические-выводы" aria-hidden="true"></a></h2>
+<h3 id="81-преимущества">8.1. Преимущества<a class="anchor" href="#81-преимущества" aria-hidden="true"></a></h3>
+<ol>
+<li><strong>Скорость и масштабируемость</strong>: суб-секундная финализация (~1–2 сек) при заявленных тысячах TPS; горизонтальное масштабирование через сабнеты снимает ограничение единой цепи. Для сравнения, Ethereum имеет финальность ~12–15 минут, Bitcoin — ~60 минут.</li>
+<li><strong>EVM-совместимость</strong>: разработка на C-Chain ведётся стандартными Ethereum-инструментами (Solidity, MetaMask, Hardhat), что обеспечивает низкий порог входа для разработчиков и переносимость dApps.</li>
+<li><strong>Кастомизация сабнетов</strong>: приватные сабнеты с собственными правилами (KYC/AML, геозонирование, специфические требования к валидаторам) и кастомными VM делают сеть привлекательной для институциональных и корпоративных сценариев. После апгрейда Etna запуск L1 стал permissionless и дешёвым (~1,33 AVAX/мес за валидатора против 2 000 AVAX ранее).</li>
+<li><strong>Энергоэффективность</strong>: PoS-консенсус; по оценке CCRI (2023), потребление ~470 МВт·ч/год, что составляет ~0,0005% от энергопотребления Bitcoin.</li>
+<li><strong>Экосистемные стимулы</strong>: фонды Avalanche Rush ($180 млн), Blizzard ($200 млн), Avalanche Multiverse ($290 млн), Retro9000 ($40 млн ретроактивных наград разработчикам L1) и грантовые программы (включая матчинг-финансирование через Gitcoin).</li>
+<li><strong>Институциональное принятие</strong>: spot AVAX ETF от VanEck (26 января 2026), статус «цифрового товара» от SEC/CFTC (17 марта 2026), партнёрства с JPMorgan, Citi, Deloitte, FIS.</li>
+<li><strong>Отсутствие крупных аварий сети</strong>: в отличие от Solana, Avalanche не имела продолжительных даунтаймов.</li>
+</ol>
+<h3 id="82-недостатки-и-риски">8.2. Недостатки и риски<a class="anchor" href="#82-недостатки-и-риски" aria-hidden="true"></a></h3>
+<ol>
+<li><strong>Сложность архитектуры</strong>: три параллельных блокчейна и сабнеты создают высокий порог входа для разработчиков (разные форматы адресов, особенности X/P/C-Chain, необходимость кроссчейн-переводов). MetaMask работает только с C-Chain; P-Chain не поддерживает прямые переводы.</li>
+<li><strong>Отсутствие слэшинга</strong>: злонамеренные валидаторы не несут материальной ответственности, что снижает экономическую безопасность сети. Риск усугубляется тем, что атака на сеть теоретически возможна при контроле ~80% валидаторов (по заявлению проекта; по независимым оценкам — ниже).</li>
+<li><strong>Реальная производительность ниже заявленной</strong>: ~3,5 TPS на C-Chain (конец 2026 года) при заявленных 4 500 TPS (не подтверждаются с апреля 2024). Показатель теоретического TPS в 1 191 также значительно ниже маркетинговых цифр.</li>
+<li><strong>Конкуренция</strong>: Ethereum (сеть с наибольшей ликвидностью и комьюнити), Solana (реальные ~2 000–4 000 TPS, ниже комиссии), Polygon, Polkadot. Для «убийства» Ethereum требуется превзойти его по рыночной капитализации — цель далека для всех конкурентов; Ethereum имеет преимущество первого хода, широкое принятие и долю рынка; переход Ethereum на PoS и развитие L2-экосистемы усиливают конкуренцию.</li>
+<li><strong>Фрагментация безопасности сабнетов</strong>: каждый L1 имеет собственный набор валидаторов и не наследует безопасность Primary Network; риск деактивации валидаторов при нулевом балансе; изоляция ликвидности между сабнетами.</li>
+<li><strong>Уязвимости мостов и смарт-контрактов</strong>: серия взломов (Stars Arena ~$3 млн, Platypus ~$9 млн, DeltaPrime $4,75 млн, Defrost &gt;$12 млн, Vee.Finance ~$35 млн, Snowdog DAO $30 млн); риски мостов задокументированы индустриальными инцидентами (Ronin $625 млн).</li>
+<li><strong>Регуляторная неопределённость</strong> (несмотря на статус «цифрового товара», остаются риски в различных юрисдикциях) и <strong>волатильность токена</strong> (падение на ~49,5% за год к концу 2026 года).</li>
+<li><strong>Централизация власти</strong>: зависимость от ключевых фигур команды (уход Эмина Гюна Сирера создал бы вакуум), концентрация стейка у крупных держателей.</li>
+<li><strong>Рыночные показатели токена</strong>: инфляция 2,48% годовых (хотя и снижена), разблокировки Foundation (1,67 млн AVAX каждые 3 месяца до марта 2028), медвежий сентимент (по данным на конец 2026 года).</li>
+</ol>
+<h3 id="83-итоговая-оценка">8.3. Итоговая оценка<a class="anchor" href="#83-итоговая-оценка" aria-hidden="true"></a></h3>
+<p>Avalanche — технически зрелая L1-платформа с уникальной архитектурой (три встроенных блокчейна + сабнеты), вероятностным BFT-консенсусом Snow-семейства (быстрая финализация, лидерless, энергоэффективность) и сильной институциональной поддержкой. Наиболее сильная сторона — суверенные L1 (сабнеты) с кастомными VM и собственными правилами, что выделяет её среди конкурентов. Наиболее слабая — разрыв между маркетинговыми заявлениями и реальной производительностью (3,5 TPS на C-Chain), отсутствие слэшинга, фрагментация безопасности сабнетов и высокая конкуренция. Прогнозы цены на 2025–2029 годы варьируются от $12–16 (медвежий сценарий) до $240–250 (долгосрочные оптимистичные оценки), что отражает высокую неопределённость.</p>
+</section>
+<section class="section sources">
+<h2 id="источники">Источники<a class="anchor" href="#источники" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://docs.avax.network" target="_blank" rel="noopener noreferrer">Avalanche Docs — Primary Network</a> — официальная документация: архитектура X/C/P-Chain, требования к валидаторам, RPC, тестнет Fuji, стейкинг, ACP-процесс.</li>
+<li><a href="https://coinmarketcap.com/currencies/avalanche/" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) — CoinMarketCap</a> — рыночные данные: цена, капитализация, ATH/ATL, распределение токенов, разблокировки.</li>
+<li><a href="https://tokenomist.ai" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) — Tokenomist</a> — токеномика: аллокации, вестинг, вестинг-графики, FDV.</li>
+<li><a href="https://coincodex.com" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) — CoinCodex</a> — производительность L1 (TPS, финальность), сравнение с другими блокчейнами.</li>
+<li><a href="https://encyclopedia.pub/entry/32596" target="_blank" rel="noopener noreferrer">Avalanche (Consensus Protocol) — Encyclopedia</a> — обзор протокола Snow-семейства, допущения, свойства, критика.</li>
+<li><a href="https://vc.ru" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) — vc.ru / CryptoWorld</a> — обзор сети (28 февраля 2024), архитектура, топ-проекты.</li>
+<li><a href="https://www.okx.com" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) — OKX</a> — подробный обзор: создатели, архитектура, стейкинг, применение, дисклеймер.</li>
+<li><a href="https://thestandard.io/blog/due-diligence-on-avalanche-avax-evaluating-its-position-in-the-blockchain-landscape-2025-outlook" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) — thestandard.io</a> — due diligence Avalanche: управление, риски, инвесторы.</li>
+<li><a href="https://defi-rekt.xyz" target="_blank" rel="noopener noreferrer">Avalanche — De.Fi Rekt Report</a> — база инцидентов и взломов на Avalanche.</li>
+<li><a href="https://stobix.com" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) Staking Guide — Stobix</a> — параметры стейкинга, APY по методам.</li>
+<li><a href="https://medium.com/avalancheavax" target="_blank" rel="noopener noreferrer">AVAX Guide — Medium (Ava Labs)</a> — история, консенсус, сабнеты, мосты.</li>
+<li><a href="https://www.digitalgoldmine.com" target="_blank" rel="noopener noreferrer">Emin Gün Sirer — Digital Gold Mine</a> — история whitepaper Team Rocket, комментарии Сирера.</li>
+<li><a href="https://www.coindesk.com" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) — CoinDesk</a> — событийные новости: ETF VanEck, SEC/CFTC, Avalanche9000.</li>
+<li><a href="https://chainspect.app" target="_blank" rel="noopener noreferrer">Layer-1 Performance Comparison — Chainspect</a> — реальные TPS, время блока, финальность, Nakamoto-коэффициент.</li>
+<li><a href="https://www.okx.com" target="_blank" rel="noopener noreferrer">Solana vs Avalanche — OKX</a> — сравнительный анализ двух сетей.</li>
+<li><a href="https://medium.com/avalancheavax" target="_blank" rel="noopener noreferrer">Avalanche Subnets — Medium</a> — обзор сабнетов, типы, требования к валидаторам.</li>
+<li><a href="https://www.blockchainbridge.com" target="_blank" rel="noopener noreferrer">Cross-Chain Bridges: Threats and Attacks</a> — анализ уязвимостей мостов (Ronin, Qubit, Poly Network).</li>
+<li><a href="https://www.alchemy.com" target="_blank" rel="noopener noreferrer">Solidity vs Vyper — Alchemy</a> — сравнение языков смарт-контрактов для EVM-сетей.</li>
+<li><a href="https://rekt.news" target="_blank" rel="noopener noreferrer">Stars Arena Exploit — Rekt.news</a> — детали взлома Stars Arena, reentrancy-атака.</li>
+<li><a href="https://docs.avax.network" target="_blank" rel="noopener noreferrer">Avalanche Fuji Testnet — Docs</a> — тестнет, краны, подключение к MetaMask.</li>
+<li><a href="https://www.coinbase.com" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) — Coinbase</a> — обзор сети, стейкинг.</li>
+<li><a href="https://www.blockchain.com" target="_blank" rel="noopener noreferrer">Avalanche (AVAX) — Blockchain.com</a> — торговля и хранение AVAX.</li>
+</ul>
+</section>
+
+  </article>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll(".theme-btn"));
+
+    function sync() {
+      var current = root.getAttribute("data-theme");
+      buttons.forEach(function (btn) {
+        btn.setAttribute("aria-checked", String(btn.getAttribute("data-theme-value") === current));
+      });
+    }
+
+    buttons.forEach(function (btn, index) {
+      btn.addEventListener("click", function () {
+        var theme = btn.getAttribute("data-theme-value");
+        root.setAttribute("data-theme", theme);
+        try { localStorage.setItem("report-theme", theme); } catch (e) {}
+        sync();
+      });
+      btn.addEventListener("keydown", function (event) {
+        var step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1
+          : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        var next = buttons[(index + step + buttons.length) % buttons.length];
+        next.focus();
+        next.click();
+      });
+    });
+
+    /* Контекст прокрутки. Отчёт либо прокручивает себя сам, либо встроен
+       в iframe с авто-высотой — тогда своего скролла нет и прокручивается
+       родительская страница. Same-origin даёт доступ к её скроллеру;
+       при кросс-домене прокрутку просим у родителя через postMessage
+       (`{source: "report-agent", type: "scrollTo", offset}`). Решение
+       принимается лениво: высоту iframe родитель выставляет уже после
+       загрузки документа. */
+    var parentScroller = null;
+    var parentResolved = false;
+
+    /* Origin ближайшего родителя для postMessage. ancestorOrigins дают
+       Chromium/Safari; в Firefox его нет — остаётся "*", но сообщение
+       содержит только scroll offset, так что это не утечка данных. */
+    var parentOrigin = null;
+    try {
+      if (window.location.ancestorOrigins && window.location.ancestorOrigins.length) {
+        parentOrigin = window.location.ancestorOrigins[0];
+      }
+    } catch (e) {}
+
+    function inIframe() {
+      try { return window.top !== window.self; } catch (e) { return true; }
+    }
+
+    function isDocumentScroller(scroller) {
+      var pdoc = window.parent.document;
+      return scroller === pdoc.scrollingElement || scroller === pdoc.documentElement || scroller === pdoc.body;
+    }
+
+    function findParentScroller() {
+      var pdoc = window.parent.document;
+      var node = window.frameElement.parentElement;
+      while (node && node !== pdoc.documentElement) {
+        var style = window.parent.getComputedStyle(node);
+        if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 2) return node;
+        node = node.parentElement;
+      }
+      return pdoc.scrollingElement || pdoc.documentElement;
+    }
+
+    function resolveContext() {
+      /* Встраивание, раз определившись, не сбрасывается: оглавление при
+         этом уходит в поток, документ вырастает, и до того, как родитель
+         пересчитает высоту фрейма, проверка ниже снова сказала бы «self». */
+      if (!parentResolved && (!inIframe() || root.scrollHeight > window.innerHeight + 2)) return { owner: "self" };
+      if (!parentResolved) {
+        try { if (window.frameElement) parentScroller = findParentScroller(); } catch (e) {}
+        parentResolved = true;
+        if (parentScroller) {
+          parentScroller.addEventListener("scroll", scheduleUpdate, { passive: true });
+          try { window.parent.addEventListener("resize", scheduleUpdate); } catch (e) {}
+        }
+      }
+      return parentScroller ? { owner: "parent", scroller: parentScroller } : { owner: "stuck" };
+    }
+
+    /* Верх iframe относительно видимой области родительского скроллера. */
+    function frameViewportTop(context) {
+      var top = window.frameElement.getBoundingClientRect().top;
+      if (!isDocumentScroller(context.scroller)) top -= context.scroller.getBoundingClientRect().top;
+      return top;
+    }
+
+    /* Внутренние ссылки (оглавление, якоря, сноски) прокручиваем сами:
+       во встраивании через iframe srcdoc `#id` резолвится от URL родителя,
+       и браузер уводит фрейм с документа вместо прокрутки. */
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function scrollToTarget(target) {
+      var context = resolveContext();
+      if (context.owner !== "self") {
+        var y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 16);
+        if (context.owner === "parent") {
+          try {
+            var scroller = context.scroller;
+            var startScroll = scroller.scrollTop;
+            var top = frameViewportTop(context) + startScroll + y;
+            scroller.scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" });
+            /* Как и для своего скролла: плавная прокрутка может не стартовать. */
+            setTimeout(function () {
+              if (scroller.scrollTop === startScroll) scroller.scrollTo({ top: top, behavior: "instant" });
+            }, 250);
+            return;
+          } catch (e) { /* родитель стал недоступен — просим через postMessage */ }
+        }
+        try { window.parent.postMessage({ source: "report-agent", type: "scrollTo", offset: y }, parentOrigin || "*"); } catch (e) {}
+        return;
+      }
+      if (reduceMotion) {
+        target.scrollIntoView({ block: "start" });
+        return;
+      }
+      var startY = window.scrollY;
+      var startTop = target.getBoundingClientRect().top;
+      target.scrollIntoView({ block: "start", behavior: "smooth" });
+      /* В части встраиваний (iframe) плавная прокрутка не стартует —
+         если позиция не сдвинулась, переходим мгновенно. */
+      setTimeout(function () {
+        if (window.scrollY === startY && target.getBoundingClientRect().top === startTop) {
+          target.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      }, 250);
+    }
+
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      var id = link.getAttribute("href").slice(1);
+      var target = id && document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      scrollToTarget(target);
+      try { history.replaceState(null, "", "#" + encodeURIComponent(id)); } catch (e) {}
+    });
+
+    /* Стартовый хеш во встраивании: браузер сам к нему не прокрутит.
+       Ждём, пока родитель выставит высоту фрейма (контекст перестанет
+       быть «self»), но не дольше ~1.5 с. */
+    if (inIframe() && location.hash.length > 1) {
+      var initialTarget = null;
+      try { initialTarget = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+      if (initialTarget) {
+        var attempts = 0;
+        var scrollToInitial = function () {
+          attempts += 1;
+          if (resolveContext().owner === "self" && attempts < 10) {
+            setTimeout(scrollToInitial, 150);
+            return;
+          }
+          scrollToTarget(initialTarget);
+        };
+        setTimeout(scrollToInitial, 60);
+      }
+    }
+
+    /* Подсветка текущего раздела в оглавлении. */
+    var toc = document.querySelector(".toc");
+    var tocLinks = {};
+    Array.prototype.forEach.call(document.querySelectorAll(".toc a[href^='#']"), function (link) {
+      var id = link.getAttribute("href").slice(1);
+      try { id = decodeURIComponent(id); } catch (e) {}
+      tocLinks[id] = link;
+    });
+    var headings = Array.prototype.filter.call(document.querySelectorAll(".content h2[id], .content h3[id]"), function (h) {
+      return tocLinks[h.id];
+    });
+    var activeLink = null;
+
+    function revealActiveLink(link) {
+      /* В режиме сайдбара держим активный пункт в видимой части. */
+      if (!toc || toc.scrollHeight <= toc.clientHeight) return;
+      var tocRect = toc.getBoundingClientRect();
+      var linkRect = link.getBoundingClientRect();
+      if (linkRect.top < tocRect.top + 32 || linkRect.bottom > tocRect.bottom - 32) {
+        toc.scrollTop += linkRect.top - tocRect.top - toc.clientHeight / 2;
+      }
+    }
+
+    function updateActiveSection(context) {
+      if (!headings.length || context.owner === "stuck") return;
+      var current = null;
+      var atBottom = context.owner === "self" && window.scrollY + window.innerHeight >= root.scrollHeight - 2;
+      if (atBottom) {
+        current = headings[headings.length - 1];
+      } else {
+        var frameTop = 0;
+        if (context.owner === "parent") {
+          try { frameTop = frameViewportTop(context); } catch (e) { return; }
+        }
+        for (var i = 0; i < headings.length; i++) {
+          if (frameTop + headings[i].getBoundingClientRect().top <= 120) current = headings[i];
+          else break;
+        }
+      }
+      var link = current ? tocLinks[current.id] : null;
+      if (link === activeLink) return;
+      if (activeLink) activeLink.classList.remove("active");
+      if (link) {
+        link.classList.add("active");
+        revealActiveLink(link);
+      }
+      activeLink = link;
+    }
+
+    var updateScheduled = false;
+    function scheduleUpdate() {
+      if (updateScheduled) return;
+      updateScheduled = true;
+      requestAnimationFrame(function () {
+        updateScheduled = false;
+        var context = resolveContext();
+        root.classList.toggle("is-embedded", context.owner !== "self");
+        updateActiveSection(context);
+      });
+    }
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    scheduleUpdate();
+
+    sync();
+  })();
+</script>
+</body>
+</html>
