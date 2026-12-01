@@ -9,7 +9,7 @@ celery_app = Celery(
     "gamer_passport",
     broker=settings.redis_url,
     backend=settings.redis_url,
-    include=["src.worker.tasks"],
+    include=["src.backend.worker.tasks"],
 )
 
 celery_app.conf.update(

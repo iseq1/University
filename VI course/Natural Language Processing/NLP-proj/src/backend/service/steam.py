@@ -109,6 +109,8 @@ class SteamProfileService:
             "community_visibility_state": player.get("communityvisibilitystate"),
             "profile_state": player.get("profilestate"),
             "created_at_unix": player.get("timecreated"),
+            "last_logoff": player.get("lastlogoff"),
+            "playing": player.get("gameextrainfo"),
             "country_code": player.get("loccountrycode"),
             "games_available": games_available,
             "recent_games_available": recent_games_available,
@@ -120,6 +122,7 @@ class SteamProfileService:
                     "playtime_forever": float(game.get("playtime_forever")) / 60 if game.get("playtime_forever") else 0,
                     "playtime_2weeks": float(game.get("playtime_2weeks")) / 60 if game.get("playtime_2weeks") else 0,
                     "img_icon_url": game.get("img_icon_url"),
+                    "last_played": game.get("rtime_last_played"),
                 }
                 for game in games
             ],

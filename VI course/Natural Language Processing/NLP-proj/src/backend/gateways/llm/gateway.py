@@ -52,7 +52,7 @@ class LLMGateway:
 
             self._client = SberClient(
                 api_key=key,
-                model=settings.sber_model_base,
+                model=settings.sber_model_ultra,
                 base_url=settings.sber_base_url,
                 timeout=settings.llm_timeout,
             )

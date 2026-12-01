@@ -6,7 +6,7 @@ import functools
 
 from sqlalchemy import select
 
-from backend.db import SteamProfile
+from src.backend.db import SteamProfile
 
 
 def with_cache(

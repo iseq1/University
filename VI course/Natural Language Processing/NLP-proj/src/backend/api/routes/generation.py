@@ -8,12 +8,12 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.backend.api.deps import get_current_user
 from src.backend.core import get_settings
-from src.backend.db import Session, Cache, ModelComparison, User
+from src.backend.db import Session, ModelComparison, User
+from src.backend.utils.prompts import get_generation_prompt
 from src.backend.gateways.llm import LLMGateway, get_llm_gateway
 from src.backend.retrieval.service import RetrivalService
 from src.backend.core import SteamIdentifierError, SteamAPIError
@@ -30,6 +30,7 @@ from src.backend.api.schemas.generation import (
     GenerateRequest,
     GenerateResponse,
     RetrievedSource,
+    RetrievalRequest,
 )
 
 
@@ -75,6 +76,27 @@ class GenerationRouter:
             methods=["POST"],
             response_model=GenerateRequest,
         )
+
+        self.router.add_api_route(
+            "/retrieval/search",
+            endpoint=self.search_retrieval,
+            methods=["POST"]
+        )
+
+
+    @staticmethod
+    async def search_retrieval(
+        data: RetrievalRequest,
+        _: User = Depends(get_current_user),
+        session: AsyncSession = Depends(async_session)
+    ) -> dict:
+        """Поиск"""
+
+        sources, warnings = await _retrieve_context(data.query, session)
+        return {
+            "sources": sources,
+            "warnings": warnings
+        }
 
 
     @staticmethod
@@ -370,17 +392,22 @@ async def _generate(
         retrieved_sources, retrieval_warnings = await _retrieve_context(source, session)
         warnings.extend(retrieval_warnings)
 
-    context = "\n\nРелевантные материалы из базы знаний (используй только если они относятся к профилю):\n"
-    context += "\n".join(
-        f"- Категория: {item.category or 'не указана'}\n  Источник: {item.source_text}\n  Материал: {item.target_text}"
-        for item in retrieved_sources
+    context = (
+            "\n\nСправочные материалы из базы знаний:\n"
+            + "\n".join(
+                f"- Категория: {item.category or 'не указана'}\n"
+                f"  Источник: {item.source_text}\n"
+                f"  Материал: {item.target_text}"
+                for item in retrieved_sources
+            )
     )
-    prompt = (
-        "Составь краткое, информативное саммари игрового профиля Steam на русском языке. "
-        "Используй только подтверждённые исходными данными факты. Не выдумывай игры, часы, "
-        "предпочтения и достижения. Верни только текст саммари.\n\n"
-        f"Данные профиля:\n{source}" + (context if retrieved_sources else "")
+
+    prompt = get_generation_prompt(
+        source=source,
+        context=context if retrieved_sources else "",
     )
+
+    print(prompt)
 
     try:
         summary = await manager.generate(

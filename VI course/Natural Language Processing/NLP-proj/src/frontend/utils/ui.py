@@ -14,6 +14,9 @@ def client() -> APIClient:
 def require_login() -> APIClient:
     """Потребность ре-логина"""
 
+    from src.frontend.components.passport import CSS
+    st.html(CSS)
+
     if not st.session_state.get("token"):
         st.warning("Авторизуйтесь на главной странице.")
         st.stop()
