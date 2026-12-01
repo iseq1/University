@@ -38,6 +38,12 @@ class Settings(BaseSettings):
 
     rus_certs: str = Field(default=f"{CERT_PATH / 'russian_trusted_root_ca_pem.crt'}", validation_alias="RUS_CERTS")
 
+    # Настройки администратора
+    admin_auto_create: bool = Field(default=False, validation_alias="ADMIN_AUTO_CREATE",)
+    admin_email: str | None = Field(default=None, validation_alias="ADMIN_EMAIL",)
+    admin_username: str = Field(default="admin", validation_alias="ADMIN_USERNAME",)
+    admin_password: SecretStr | None = Field(default=None, validation_alias="ADMIN_PASSWORD",)
+
     # LLM-провайдер (API-only)
     llm_provider_base: str = Field(default="sber", validation_alias="LLM_PROVIDER_BASE")
     llm_provider_spare: str = Field(default="share_llm", validation_alias="LLM_PROVIDER_SPARE")
@@ -73,17 +79,25 @@ class Settings(BaseSettings):
     steam_api_key: SecretStr | None = Field(default=None, validation_alias="STEAM_API_KEY")
     steam_api_timeout: float = Field(default=15.0, validation_alias="STEAM_API_TIMEOUT")
     steam_api_base_url: str = Field(default="https://api.steampowered.com", validation_alias="STEAM_BASE_URL")
+    steam_store_base_url: str = Field(default="https://store.steampowered.com/api/appdetails", validation_alias="STEAM_BASE_URL")
     steam_cache_ttl_hours: int = Field(default=12, validation_alias="STEAM_CACHE_TTL_HOURS")
 
     # SteamAPI Interface
     steam_user_interface: str = Field(default="ISteamUser", validation_alias="STEAM_USER_INTERFACE")
     steam_player_service_interface: str = Field(default="IPlayerService", validation_alias="STEAM_PLAYER_SERVICE_INTERFACE")
+    steam_user_stats_interface: str = Field(default="ISteamUserStats", validation_alias="STEAM_PLAYER_SERVICE_INTERFACE")
 
     # SteamAPI Method
     steam_resolve_vanity_method: str = Field(default="ResolveVanityURL", validation_alias="STEAM_RESOLVE_VANITY_URL")
     steam_player_summaries_method: str = Field(default="GetPlayerSummaries", validation_alias="STEAM_PLAYER_SUMMARIES")
     steam_owned_games_method: str = Field(default="GetOwnedGames", validation_alias="STEAM_OWNED_GAMES")
     steam_recently_played_games_method: str = Field(default="GetRecentlyPlayedGames", validation_alias="STEAM_RECENTLY_PLAYED_GAMES")
+    steam_badges_method: str = Field(default="GetBadges", validation_alias="STEAM_BADGES")
+    steam_player_bans_method: str = Field(default="GetPlayerBans", validation_alias="STEAM_PLAYER_BANS")
+    steam_schema_for_game_method: str = Field(default="GetSchemaForGame", validation_alias="STEAM_SCHEMA_FOR_GAME")
+    steam_player_achievements_method: str = Field(default="GetPlayerAchievements", validation_alias="STEAM_PLAYER_ACHIEVEMENTS")
+    steam_global_achievements_percentage_for_app_method: str = Field(default="GetGlobalAchievementPercentagesForApp", validation_alias="STEAM_GLOBAL_ACHIEVEMENTS_PERCENTAGE_FOR_APP")
+    steam_user_stats_for_game_method: str = Field(default="GetUserStatsForGame", validation_alias="STEAM_USER_STATS_FOR_GAME")
 
     qdrant_url: str = Field(default="http://localhost:6333", validation_alias="QDRANT_URL")
     qdrant_api_key: SecretStr | None = Field(default=None, validation_alias="QDRANT_API_KEY")

@@ -259,7 +259,6 @@ async def test_get_recently_played_games_success(
         interface="IPlayerService",
         method="GetRecentlyPlayedGames",
         steamid="76561198000000000",
-        count=10,
     )
 
 

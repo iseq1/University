@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.backend.core import get_settings, HEALTHCHECK_PATH
 from src.backend.utils import setup_logging
+from src.backend.service.admin import AdminService
 from src.backend.db import Session
 from src.backend.api.routes import (
     AuthRouter,
@@ -27,12 +28,22 @@ logger = logging.getLogger(__name__)
 async def lifespan(_: FastAPI):
     """Инициализация и закрытие БД-ресурсов приложения"""
     session = Session()
-    logger.info("Initializing database")
-    await session.init_db()
-    logger.info("Database initialized")
-    yield
-    logger.info("Closing database connection")
-    await session.close_db()
+    try:
+        logger.info("Initializing database")
+        await session.init_db()
+        logger.info("Database initialized")
+
+        if settings.admin_auto_create:
+            logger.info("Initializing admin account")
+
+            async with session.get_session_factory()() as db:
+                service = AdminService(db)
+                await service.create_admin()
+
+        yield
+    finally:
+        logger.info("Closing database connection")
+        await session.close_db()
 
 
 app = FastAPI(

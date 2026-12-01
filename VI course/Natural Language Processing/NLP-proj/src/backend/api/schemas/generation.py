@@ -46,3 +46,7 @@ class GenerateResponse(BaseModel):
 
 class BatchGenerateRequest(BaseModel):
     items: list[GenerateRequest] = Field(min_length=1, max_length=20)
+
+
+class RetrievalRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=30000)
