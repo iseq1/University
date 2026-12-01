@@ -36,10 +36,10 @@ if history:
 
     if numeric:
         metric = st.selectbox("Метрика для графика", numeric)
-        import plotly.express as px
-        fig = px.bar(df, x="id", y=metric, color="mode", hover_data=["model_name"])
-        st.plotly_chart(fig, use_container_width=True)
-        st.download_button("Сохранить интерактивный график HTML", fig.to_html(include_plotlyjs="cdn"), "evaluation_chart.html", "text/html")
+        import altair as alt
+        fig = alt.Chart(df).mark_bar().encode(x="id:N", y=f"{metric}:Q", color="mode:N", tooltip=["model_name", "mode", metric])
+        st.altair_chart(fig, use_container_width=True)
+        st.download_button("Сохранить данные CSV", df.to_csv(index=False), "evaluation.csv", "text/csv")
 
 st.subheader("Фоновое сравнение")
 
