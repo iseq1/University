@@ -1,17 +1,18 @@
-
- // SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
 contract FinanceLedger {
 
-    // Возможные статусы записи
+    // ==================== Модели данных ====================
+
+    // Статусы финансовой записи
     enum Status {
         ACTIVE,
         REVOKED,
         SUPERSEDED
     }
 
-    // Запись о финансовой операции
+    // Финансовая запись, хранящаяся в блокчейне
     struct Record {
         address owner;
         bytes32 dataHash;
@@ -21,15 +22,27 @@ contract FinanceLedger {
         bytes32 nextRecordId;
     }
 
-    // Хранилище записей по их уникальным идентификаторам
+
+    // ==================== Хранилище данных ====================
+
+    // Финансовые записи по уникальному ключу
     mapping(bytes32 => Record) private records;
 
-    // Список идентификаторов записей каждого пользователя
+    // Список ключей финансовых записей каждого пользователя
     mapping(address => bytes32[]) private owned;
 
+    // Общее количество зарегистрированных записей
     uint256 public getTransactionCount;
 
-    // События изменения состояния реестра
+    // Балансы пользователей в хранилище AVAX (в wei)
+    mapping(address => uint256) private deposits;
+
+    // Флаг блокировки для защиты от повторного входа
+    bool private locked;
+
+
+    // ==================== События ====================
+
     event TransactionRegistered(
         address indexed owner,
         bytes32 indexed id,
@@ -47,9 +60,93 @@ contract FinanceLedger {
         bytes32 indexed newId
     );
 
+    event Deposited(
+        address indexed owner,
+        uint256 amount
+    );
 
-    // Регистрация транзакции
+    event Withdrawn(
+        address indexed owner,
+        uint256 amount
+    );
 
+
+    // ==================== Модификаторы ====================
+
+    // Проверка принадлежности и активности финансовой записи
+    modifier onlyActiveOwner(bytes32 key) {
+        require(
+            records[key].owner == msg.sender &&
+            records[key].status == Status.ACTIVE,
+            "not active owner"
+        );
+
+        _;
+    }
+
+    // Защита от повторного входа при выводе средств
+    modifier nonReentrant() {
+        require(!locked, "reentrant");
+
+        locked = true;
+        _;
+        locked = false;
+    }
+
+
+    // ==================== Хранилище AVAX ====================
+
+    // Пополнение персонального баланса пользователя
+    function deposit() external payable {
+        require(msg.value > 0, "zero deposit");
+
+        deposits[msg.sender] += msg.value;
+
+        emit Deposited(msg.sender, msg.value);
+    }
+
+    // Вывод средств с персонального баланса
+    function withdraw(uint256 amount) external nonReentrant {
+        require(
+            amount > 0 && deposits[msg.sender] >= amount,
+            "invalid amount"
+        );
+
+        // Обновляем баланс до выполнения внешнего перевода
+        deposits[msg.sender] -= amount;
+
+        // Переводим AVAX на кошелёк пользователя
+        (bool success, ) = payable(msg.sender).call{
+            value: amount
+        }("");
+
+        require(success, "transfer failed");
+
+        emit Withdrawn(msg.sender, amount);
+    }
+
+    // Получение баланса конкретного пользователя
+    function getDepositBalance(address owner)
+        external
+        view
+        returns (uint256)
+    {
+        return deposits[owner];
+    }
+
+    // Получение общего баланса смарт-контракта
+    function getContractBalance()
+        external
+        view
+        returns (uint256)
+    {
+        return address(this).balance;
+    }
+
+
+    // ==================== Регистрация операций ====================
+
+    // Регистрация одной финансовой операции
     function registerTransaction(
         bytes32 id,
         bytes32 h
@@ -57,40 +154,50 @@ contract FinanceLedger {
         _register(id, h, 0);
     }
 
+    // Внутренний метод регистрации финансовой записи
     function _register(
         bytes32 id,
-        bytes32 dataHash,
-        bytes32 previousRecordId
+        bytes32 h,
+        bytes32 prev
     ) internal {
-        require(id != 0 && dataHash != 0, "zero");
+        require(id != 0 && h != 0, "zero");
 
-        // Формируем уникальный ключ с учетом адреса владельца
-        bytes32 key = keccak256(abi.encode(msg.sender, id));
-
-        require(records[key].owner == address(0), "duplicate");
-
-        records[key] = Record(
-            msg.sender,
-            dataHash,
-            uint64(block.timestamp),
-            Status.ACTIVE,
-            previousRecordId,
-            0
+        // Формируем уникальный ключ на основе адреса владельца
+        // и идентификатора финансовой операции
+        bytes32 key = keccak256(
+            abi.encode(msg.sender, id)
         );
 
+        // Проверяем отсутствие записи с таким ключом
+        require(
+            records[key].owner == address(0),
+            "duplicate"
+        );
+
+        // Сохраняем хеш финансовых данных и метаданные записи
+        records[key] = Record({
+            owner: msg.sender,
+            dataHash: h,
+            registeredAt: uint64(block.timestamp),
+            status: Status.ACTIVE,
+            previousRecordId: prev,
+            nextRecordId: 0
+        });
+
+        // Добавляем запись в список операций пользователя
         owned[msg.sender].push(key);
+
         getTransactionCount++;
 
-        emit TransactionRegistered(msg.sender, key, dataHash);
+        emit TransactionRegistered(msg.sender, key, h);
     }
 
-
-    // Пакетная регистрация транзакций (до 50 записей)
-
+    // Пакетная регистрация финансовых операций
     function registerBatch(
         bytes32[] calldata ids,
         bytes32[] calldata hashes
     ) external {
+        // Размер пакета ограничен 50 записями
         require(
             ids.length > 0 &&
             ids.length <= 50 &&
@@ -104,48 +211,65 @@ contract FinanceLedger {
     }
 
 
-    // Получение и проверка записей
+    // ==================== Получение и проверка данных ====================
 
-    function isRegistered(bytes32 key) public view returns (bool) {
+    // Проверка существования финансовой записи
+    function isRegistered(bytes32 key)
+        public
+        view
+        returns (bool)
+    {
         return records[key].owner != address(0);
     }
 
-    function getTransaction(
-        bytes32 key
-    ) external view returns (Record memory) {
+    // Получение финансовой записи по её ключу
+    function getTransaction(bytes32 key)
+        external
+        view
+        returns (Record memory)
+    {
         require(isRegistered(key), "missing");
 
         return records[key];
     }
 
-    // Проверяем соответствие хеша и актуальность записи
+    // Проверка целостности и активности финансовой записи
     function verifyTransaction(
         bytes32 key,
         bytes32 h
-    ) external view returns (bool matches, bool active) {
-        bool exists = isRegistered(key);
-
-        matches = exists && records[key].dataHash == h;
-        active = exists && records[key].status == Status.ACTIVE;
-
-        return (matches, active);
+    )
+        external
+        view
+        returns (bool matches, bool active)
+    {
+        return (
+            isRegistered(key) && records[key].dataHash == h,
+            isRegistered(key) && records[key].status == Status.ACTIVE
+        );
     }
 
-    // Получение записей пользователя с поддержкой пагинации
+    // Получение списка ключей операций пользователя с пагинацией
     function getOwnerTransactions(
         address owner,
         uint256 offset,
         uint256 limit
-    ) external view returns (bytes32[] memory result) {
+    )
+        external
+        view
+        returns (bytes32[] memory result)
+    {
+        // Ограничиваем количество возвращаемых записей
         require(limit <= 100, "limit");
 
         uint256 total = owned[owner].length;
 
+        // Если смещение выходит за границы списка,
+        // возвращаем пустой массив
         if (offset >= total) {
             return new bytes32[](0);
         }
 
-        // Не выходим за границы массива
+        // Корректируем размер выборки с учётом остатка записей
         if (limit > total - offset) {
             limit = total - offset;
         }
@@ -155,53 +279,51 @@ contract FinanceLedger {
         for (uint256 i = 0; i < limit; i++) {
             result[i] = owned[owner][offset + i];
         }
-
-        return result;
     }
 
 
-    // Отзыв транзакции
+    // ==================== Управление записями ====================
 
-    function revokeTransaction(bytes32 key) external {
+    // Аннулирование финансовой операции
+    function revokeTransaction(bytes32 key)
+        external
+        onlyActiveOwner(key)
+    {
         Record storage record = records[key];
 
-        require(
-            record.owner == msg.sender &&
-            record.status == Status.ACTIVE,
-            "not active owner"
-        );
-
-        // Запись остается в блокчейне, меняется только ее статус
+        // Запись сохраняется в блокчейне, но становится неактивной
         record.status = Status.REVOKED;
 
         emit TransactionRevoked(msg.sender, key);
     }
 
-
-    // Корректировка транзакции
-
+    // Исправление финансовой операции с сохранением истории
     function correctTransaction(
         bytes32 oldKey,
         bytes32 id,
         bytes32 h
-    ) external {
+    )
+        external
+        onlyActiveOwner(oldKey)
+    {
         Record storage oldRecord = records[oldKey];
 
-        require(
-            oldRecord.owner == msg.sender &&
-            oldRecord.status == Status.ACTIVE,
-            "not active owner"
-        );
-
-        // Создаем новую запись со ссылкой на предыдущую
+        // Регистрируем новую версию финансовой записи
         _register(id, h, oldKey);
 
-        bytes32 newKey = keccak256(abi.encode(msg.sender, id));
+        // Формируем ключ новой записи
+        bytes32 newKey = keccak256(
+            abi.encode(msg.sender, id)
+        );
 
-        // Помечаем старую запись как замененную
+        // Помечаем предыдущую версию как заменённую
         oldRecord.status = Status.SUPERSEDED;
         oldRecord.nextRecordId = newKey;
 
-        emit TransactionCorrected(msg.sender, oldKey, newKey);
+        emit TransactionCorrected(
+            msg.sender,
+            oldKey,
+            newKey
+        );
     }
 }

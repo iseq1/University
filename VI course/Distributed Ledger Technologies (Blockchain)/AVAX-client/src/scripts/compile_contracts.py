@@ -13,7 +13,7 @@ if not any(str(v) == '0.8.24' for v in solcx.get_installed_solc_versions()):
 (root/'build').mkdir(exist_ok=True)
 for p in (root/'contracts').glob('*.sol'):
     result = solcx.compile_source(
-        p.read_text(),
+        p.read_text(encoding="utf-8"),
         solc_version='0.8.24',
         output_values=['abi','bin'],
         optimize=True,
