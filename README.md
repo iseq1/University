@@ -9,6 +9,8 @@
   1) [Задача о многоруком бандите](https://github.com/iseq1/University/tree/main/VI%20course/Reinforcement%20learning/I%20lab)
   2) [Обучение на марковских процессах](https://github.com/iseq1/University/tree/main/VI%20course/Reinforcement%20learning/II%20lab)
   3) [Исследование метода Монте-Карло](http://github.com/iseq1/University/tree/main/VI%20course/Reinforcement%20learning/III%20lab)
+  4) -
+  5) -
 ### Обработка естественного языка (Python)
   1) [Геймерский паспорт](https://github.com/iseq1/University/tree/main/VI%20course/Natural%20Language%20Processing/NLP-proj)
 ### Компьютерное зрение (Python)
@@ -18,7 +20,9 @@
   2) [Диаграмма Ганта](https://github.com/iseq1/University/tree/main/VI%20course/Project%20Management/II%20lab)
   3) [Карта управления рисками](https://github.com/iseq1/University/tree/main/VI%20course/Project%20Management/III%20lab) 
 ### Технологии распределения реестров - Блокчейн (Python)
-  1) [Обзорная презентация блокчейн-сети Avalanche (AVAX)]()
+  1) [Обзорная презентация блокчейн-сети Avalanche (AVAX)](https://github.com/iseq1/University/tree/main/VI%20course/Distributed%20Ledger%20Technologies%20(Blockchain)/AVAX-presentation)
+  2) [Смарт-контракты блокчейн-сети Avalanche (AVAX)](https://github.com/iseq1/University/tree/main/VI%20course/Distributed%20Ledger%20Technologies%20(Blockchain)/AVAX-client/src/contracts)
+  3) [Клиент для взаимодействия с блокчейн-сетью Avalanche (AVAX)](https://github.com/iseq1/University/tree/main/VI%20course/Distributed%20Ledger%20Technologies%20(Blockchain)/AVAX-client)
 
 
 ---
