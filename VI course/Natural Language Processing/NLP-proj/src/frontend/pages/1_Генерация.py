@@ -99,8 +99,9 @@ with batch:
                 json={
                     "items": [
                         {
-                            "steam_id": v,
-                            "mode": batch_mode
+                            "profile_url": v,
+                            "mode": batch_mode,
+                            "use_cache": False
                         } for v in values
                     ]
                 }

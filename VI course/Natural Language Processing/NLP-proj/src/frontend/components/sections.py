@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 from . import passport as ui
 from .stats_ru import translate
+from src.frontend.utils import call, client
 
 def notice(section, what):
     """Сообщение вместо раздела, который не удалось показать. True, если раздел доступен."""
@@ -69,6 +70,55 @@ def show_top_game(top, library):
     st.info("Игра не отдаёт статистику по этому игроку.")
 
 
+REGIONS = {"Россия": "ru", "Казахстан": "kz", "Беларусь": "by", "Украина": "ua",
+           "Германия": "de", "Великобритания": "gb", "США": "us"}
+MAX_PRICED = 4000  # столько игр backend принимает за один запрос цен
+
+
+def money(value, currency):
+    text = f"{value:,.0f}" if round(value, 2).is_integer() else f"{value:,.2f}"
+    text = text.replace(",", "\u00a0").replace(".", ",")
+    return f"{text} {currency}"
+
+
+def library_prices(games):
+    """Стоимость библиотеки по сегодняшним ценам магазина. Возвращает (appid -> цена, валюта) или None."""
+    if not st.toggle("Показать стоимость игр", key="show_prices"):
+        return None
+    if len(games) > MAX_PRICED:
+        st.info(f"В библиотеке больше {MAX_PRICED} игр, стоимость не считается.")
+        return None
+    region = st.selectbox("Цены для региона", list(REGIONS), key="price_region")
+    appids = sorted({g["appid"] for g in games})
+    cache = st.session_state.setdefault("price_cache", {})
+    key = (REGIONS[region], tuple(appids))
+    result = cache.get(key)
+    if result is None:
+        with st.spinner("Узнаём цены в магазине…"):
+            result = call(client().post, "/api/v1/steam/prices",
+                          json={"app_ids": appids, "country": REGIONS[region]})
+        if result is None:  # call уже показал ошибку
+            return None
+        cache[key] = result
+    prices = {int(app_id): p for app_id, p in result["prices"].items()}
+    if not prices:
+        st.info("Для этого региона магазин не отдал ни одной цены.")
+        return None
+    currency = result["currency"]
+    total = sum(p["final"] for p in prices.values())
+    full = sum(p["initial"] for p in prices.values())
+    unplayed = sum(prices[g["appid"]]["final"] for g in games
+                   if not g["minutes"] and g["appid"] in prices)
+    first, second, third = st.columns(3)
+    first.metric("Библиотека сейчас стоит", money(total, currency))
+    second.metric("Без скидок", money(full, currency))
+    third.metric("Ни разу не запущено на", money(unplayed, currency))
+    st.caption(f"Цена известна для {len(prices)} игр из {len(appids)}. Остальные бесплатные, "
+               "сняты с продажи или не продаются в этом регионе, в сумму они не входят. "
+               "Это сегодняшние цены магазина, а не потраченные на игры деньги.")
+    return {app_id: p["final"] for app_id, p in prices.items()}, currency
+
+
 def show_library(lib):
     if not notice(lib, "Библиотека игр"):
         return
@@ -78,6 +128,7 @@ def show_library(lib):
     played = [g for g in lib["games"] if g["minutes"]]
     if played:
         bar_chart(played[:10], "hours", "Больше всего наиграно")
+    priced = library_prices(lib["games"])
     st.subheader("Все игры")
     only_new = st.toggle("Только ни разу не запущенные")
     rows = [g for g in lib["games"] if not only_new or not g["minutes"]]
@@ -91,6 +142,11 @@ def show_library(lib):
         "last_played": st.column_config.DateColumn("Последний запуск", format="DD.MM.YYYY"),
         "appid": st.column_config.LinkColumn("Магазин", display_text="Открыть"),
     }
+    if priced:
+        prices, currency = priced
+        # appid в df уже превращён в ссылку, поэтому цены берём по rows
+        df.insert(3, "price", pd.to_numeric([prices.get(g["appid"]) for g in rows]))
+        columns["price"] = st.column_config.NumberColumn(f"Цена, {currency}", format="%.2f")
     if df["last_played"].isna().all():  # Steam часто не отдаёт эту дату для чужих профилей
         df = df.drop(columns="last_played")
     st.dataframe(df, hide_index=True, use_container_width=True, height=480, column_config=columns)

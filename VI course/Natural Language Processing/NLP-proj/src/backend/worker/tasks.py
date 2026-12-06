@@ -11,7 +11,6 @@ from src.backend.worker.celery_app import celery_app
 
 async def _run_evaluation(**kwargs: Any) -> dict[str, Any]:
     """Выполнение оценки"""
-    result = None
 
     session_generator = Session().get_session()
     session = await anext(session_generator)
@@ -19,13 +18,15 @@ async def _run_evaluation(**kwargs: Any) -> dict[str, Any]:
     try:
         runner = EvaluationRunner(
             session,
-            include_bertscore=bool(kwargs.pop("include_bertscore", False)),
+            include_bertscore=bool(
+                kwargs.pop("include_bertscore", False)
+            ),
         )
-        result = await runner.evaluate(**kwargs)
+
+        return await runner.evaluate(**kwargs)
 
     finally:
         await session_generator.aclose()
-        return result
 
 
 @celery_app.task(name="evaluate_model_task")
@@ -33,7 +34,7 @@ def evaluate_model_task(
     model: str,
     mode: str,
     sample_size: int,
-    dataset_path: str = "data/generated/knowledge_base_test.json",
+    dataset_path: str = "src/backend/data/generated/knowledge_base_test.json",
     seed: int = 42,
 ) -> dict[str, Any]:
     """Выполнить оценку одной комбинации «поставщик/способ» в фоновом режиме"""
@@ -51,7 +52,7 @@ def compare_models_task(
     models: list[str],
     modes: list[str],
     sample_size: int,
-    dataset_path: str = "data/generated/knowledge_base_test.json",
+    dataset_path: str = "src/backend/data/generated/knowledge_base_test.json",
     seed: int = 42,
 ) -> dict[str, Any]:
     """Сравнить запрошенные провайдеры и режимы в фоновом режиме."""
@@ -78,18 +79,19 @@ def cleanup_cache_task(ttl_hours: int = 24) -> dict[str, int]:
     from src.backend.hitl import CacheHandler
 
     async def execute():
-        """Выполнить отчистку кэша"""
-        result = None
+        """Выполнение очистки кеша"""
+
         session_generator = Session().get_session()
         session = await anext(session_generator)
 
         try:
-            result = await CacheHandler.clear_expired(session, ttl_hours=ttl_hours)
+            return await CacheHandler.clear_expired(
+                session,
+                ttl_hours=ttl_hours
+            )
 
         finally:
             await session_generator.aclose()
-            return result
-
 
     return {
         "deleted": asyncio.run(execute())

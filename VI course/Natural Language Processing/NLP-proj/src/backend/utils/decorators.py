@@ -79,7 +79,7 @@ def with_cache(
             cached.profile_url = profile_data.get("profile_url")
             cached.profile_data = profile_data
             cached.expires_data = expires_data
-            cached.update_date = fetched_at
+            cached.update_date = fetched_at.replace(tzinfo=None)
 
         # Создаём новую запись (если нет)
         else:

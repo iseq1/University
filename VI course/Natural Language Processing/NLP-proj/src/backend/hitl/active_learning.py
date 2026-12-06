@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.backend.db import KnowledgeBase, UncertainExample
 
 
-LOW_SCORE_THRESHOLD = 0.65
+LOW_SCORE_THRESHOLD = 6.5
 
 
 class ActiveLearningHandler:

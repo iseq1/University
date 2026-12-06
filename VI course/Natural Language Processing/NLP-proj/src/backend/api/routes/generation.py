@@ -31,6 +31,7 @@ from src.backend.api.schemas.generation import (
     GenerateResponse,
     RetrievedSource,
     RetrievalRequest,
+    BatchGenerateResponse,
 )
 
 
@@ -60,7 +61,7 @@ class GenerationRouter:
             "/generate/batch",
             endpoint=self.generate_batch,
             methods=["POST"],
-            response_model=BatchGenerateRequest,
+            response_model=BatchGenerateResponse,
         )
 
         self.router.add_api_route(
@@ -352,6 +353,14 @@ async def _generate(
         raise HTTPException(
             status_code=422,
             detail="Укажите steam_id или profile_url"
+        )
+
+    if not data.profile and not (
+            data.input_text and data.input_text.strip()
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Отсутствуют исходные данные Steam-профиля"
         )
 
     source = _source_text(data)

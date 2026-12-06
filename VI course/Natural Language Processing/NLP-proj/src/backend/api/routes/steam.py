@@ -7,8 +7,9 @@ from src.backend.core import get_settings, SteamIdentifierError, SteamAPIError
 from src.backend.db import User, Session
 from src.backend.service import SteamProfileService
 from src.backend.service.passport import SteamPassportService
-from src.backend.api.schemas import SteamProfileResponse, SteamProfileRequest
+from src.backend.api.schemas import SteamProfileResponse, SteamProfileRequest, SteamPricesRequest
 from src.backend.api.deps import get_current_user
+from src.backend.gateways.steam.prices import fetch_store_prices
 
 
 class SteamRouter:
@@ -35,6 +36,12 @@ class SteamRouter:
         self.router.add_api_route(
             "/passport",
             endpoint=self.get_passport,
+            methods=["POST"]
+        )
+
+        self.router.add_api_route(
+            "/prices",
+            endpoint=self.get_prices,
             methods=["POST"]
         )
 
@@ -106,3 +113,31 @@ class SteamRouter:
                 status_code=502,
                 detail=str(exc)
             ) from exc
+
+
+    async def get_prices(
+        self,
+        data: SteamPricesRequest,
+        _: User = Depends(get_current_user),
+    ) -> dict:
+        """Текущие цены игр в магазине Steam"""
+
+        country = data.country.lower()
+
+        try:
+            found = await fetch_store_prices(sorted(set(data.app_ids)), country)
+
+        except SteamAPIError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=str(exc)
+            ) from exc
+
+        return {
+            "country": country,
+            "currency": next(iter(found.values()))["currency"] if found else None,
+            "prices": {
+                str(app_id): {"final": price["final"], "initial": price["initial"]}
+                for app_id, price in found.items()
+            },
+        }

@@ -50,3 +50,14 @@ class BatchGenerateRequest(BaseModel):
 
 class RetrievalRequest(BaseModel):
     query: str = Field(min_length=1, max_length=30000)
+
+
+class BatchGenerateError(BaseModel):
+    steam_id: str | None = None
+    error: Any
+    status_code: int
+
+
+class BatchGenerateResponse(BaseModel):
+    results: list[GenerateResponse | BatchGenerateError]
+    count: int
