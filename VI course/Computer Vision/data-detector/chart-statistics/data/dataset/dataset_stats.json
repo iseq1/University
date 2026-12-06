@@ -1,0 +1,26 @@
+{
+  "seed": 42,
+  "split_counts": {
+    "train": 20,
+    "val": 6,
+    "test": 6
+  },
+  "total_images": 32,
+  "classes": [
+    "bar",
+    "segment",
+    "percentage_label",
+    "column_label",
+    "bottom_value",
+    "legend_item"
+  ],
+  "label_object_counts": {
+    "bar": 154,
+    "segment": 571,
+    "percentage_label": 571,
+    "column_label": 154,
+    "bottom_value": 154,
+    "legend_item": 0
+  },
+  "note": "Synthetic labels are approximate for plotting geometry; validate before interpreting model metrics."
+}

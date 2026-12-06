@@ -1,0 +1,25 @@
+paths:
+  presentation: presentation.pptx
+  reports: reports
+  model_weights: data/models/best.pt
+  dataset: data/dataset
+processing:
+  max_image_mb: 40
+  render_scale: 1.0
+  save_intermediate: true
+  use_yolo_if_available: true
+  use_ocr_if_available: true
+  ocr_languages: [en, ru]
+yolo:
+  model_size: yolov8n.pt
+  image_size: 640
+  confidence: 0.25
+  iou: 0.45
+  epochs: 10
+  batch: 4
+  device: cpu
+dataset:
+  seed: 42
+  train: 60
+  val: 20
+  test: 20

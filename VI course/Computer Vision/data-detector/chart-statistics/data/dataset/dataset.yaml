@@ -1,0 +1,11 @@
+path: data/dataset
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: bar
+  1: segment
+  2: percentage_label
+  3: column_label
+  4: bottom_value
+  5: legend_item

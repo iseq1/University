@@ -1,0 +1,71 @@
+image,method,elapsed_ms,input_shape,output_shape,quality_metric,quality_status
+image_1.png,original,0.661,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,9.946,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,1.018,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,138.117,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.831,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,7.226,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,13.248,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,original,0.907,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,8.965,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,1.188,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,20.649,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.903,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,6.505,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,12.781,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,original,0.625,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,8.442,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,1.142,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,20.76,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.766,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,6.624,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,13.124,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,original,0.61,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,8.585,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,0.963,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,20.738,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.903,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,6.586,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,12.797,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,original,0.62,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,8.566,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,1.007,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,20.883,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.768,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,6.81,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,12.716,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,original,0.631,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,8.698,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,0.957,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,20.796,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.911,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,6.787,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,12.58,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,original,0.625,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,8.723,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,1.015,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,20.687,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.752,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,6.747,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,12.648,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,original,0.608,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,8.636,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,0.961,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,20.757,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.911,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,6.763,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,12.749,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,original,0.619,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,8.559,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,1.0,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,20.841,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.769,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,6.823,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,12.998,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,original,0.589,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,resize,8.662,"(783, 1392, 3)","(675, 1200, 3)",,not_measured_without_ground_truth
+image_1.png,contrast,0.958,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,clahe,21.059,"(783, 1392, 3)","(783, 1392, 3)",,not_measured_without_ground_truth
+image_1.png,grayscale,0.793,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,adaptive_threshold,6.959,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth
+image_1.png,clahe_threshold,12.707,"(783, 1392, 3)","(783, 1392)",,not_measured_without_ground_truth

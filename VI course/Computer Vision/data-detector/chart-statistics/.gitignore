@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+runs/
+data/dataset/images/*
+data/dataset/labels/*
+reports/results/*
+reports/visualizations/*
+!data/dataset/images/.gitkeep
+!data/dataset/labels/.gitkeep
+reports/extracted/*
