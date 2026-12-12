@@ -24,7 +24,7 @@
   2) [Смарт-контракты блокчейн-сети Avalanche (AVAX)](https://github.com/iseq1/University/tree/main/VI%20course/Distributed%20Ledger%20Technologies%20(Blockchain)/AVAX-client/src/contracts)
   3) [Клиент для взаимодействия с блокчейн-сетью Avalanche (AVAX)](https://github.com/iseq1/University/tree/main/VI%20course/Distributed%20Ledger%20Technologies%20(Blockchain)/AVAX-client)
 ### НИР (-)
-  1) [Третий семестр.]()
+  1) [Третий семестр.](https://github.com/iseq1/University/tree/main/VI%20course/Research/III%20sem)
 
 
 
