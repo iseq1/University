@@ -1,7 +1,6 @@
 # Лабораторная работа № 5
 ## Исследование методов Q-обучения с помощью аппроксимации функции оценки состояний и действий
 
-**Выполнил:** Миронов Е. П.
 
 ## 1. Цель работы
 
@@ -60,10 +59,13 @@ class QNetwork(nn.Module):
         super().__init__()
         widths = (4, *ARCHITECTURES[architecture], 2)
         layers: list[nn.Module] = []
+        
         for index, (left, right) in enumerate(zip(widths, widths[1:])):
             layers.append(nn.Linear(left, right))
+            
             if index < len(widths) - 2:
                 layers.append(nn.ReLU())
+                
         self.layers = nn.Sequential(*layers)
 
     def forward(self, state: torch.Tensor) -> torch.Tensor:
@@ -77,8 +79,12 @@ class QNetwork(nn.Module):
 **Расчёт цели Беллмана** (`agents.py`):
 
 ```python
-def bellman_targets(rewards: torch.Tensor, terminated: torch.Tensor,
-                    next_q: torch.Tensor, gamma: float) -> torch.Tensor:
+def bellman_targets(
+    rewards: torch.Tensor, 
+    terminated: torch.Tensor,
+    next_q: torch.Tensor, 
+    gamma: float
+) -> torch.Tensor:
     """Для истинного терминального состояния будущая награда отсутствует."""
     return rewards + gamma * (~terminated).float() * next_q.max(dim=1).values
 ```
@@ -91,11 +97,14 @@ def bellman_targets(rewards: torch.Tensor, terminated: torch.Tensor,
         c = self.config
         if len(self.buffer) < max(c.warmup, c.batch_size):
             return None
+        
         s, a, r, ns, terminal = self.buffer.sample(c.batch_size, self.device)
         predicted = self.online(s).gather(1, a.unsqueeze(1)).squeeze(1)
+        
         # Цель Беллмана не участвует в обратном распространении градиента.
         with torch.no_grad():
             target = bellman_targets(r, terminal, self.target(ns), c.gamma)
+            
         loss = self.loss_fn(predicted, target)
         self.optimizer.zero_grad(set_to_none=True)
         loss.backward()
@@ -299,212 +308,21 @@ Small MLP содержит в 113 раз меньше параметров, че
 
 Таким образом, качество нейросетевого Q-обучения определяется не только сложностью аппроксиматора, но и гиперпараметрами, бюджетом и случайной инициализацией. Получена работоспособная реализация, способная находить эффективные стратегии, однако устойчивое решение задачи при всех инициализациях не достигнуто.
 
-## 8. Источники экспериментальных данных
 
-- `results.zip` — сессия `20261212_102258_0a098aa8`, базовые эксперименты.
-- `20261212_120435_179d2eec.zip` — расширенное сравнение на 2000 эпизодах.
-- `cartpole_q_learning_lab5.zip` — исходная программная реализация. После первого запуска пользователь исправлял сохранение CSV в Windows; обновлённый файл `storage.py` отдельно не предоставлялся.
-
-Таблицы составлены по `comparison.csv` и `metrics*.json`; длины историй проверены по `history.csv`. Графики 1–2 и 4–10 взяты из архивов результатов; график 3 построен по сохранённым метрикам контрольных точек. Повторное обучение не проводилось.
-
-## Приложение. Исходный код
-
-Основные модули приведены ниже в исходной редакции предоставленного проекта. Полная версия проекта также включает конфигурации, вспомогательные модули и тесты.
-
-### `src/core/replay_buffer.py`
-
-```python
-"""Хранение и случайная выборка переходов."""
-from typing import NamedTuple
-import random
-import numpy as np
-import torch
+## Демонстрация
 
 
-class Transition(NamedTuple):
-    state: np.ndarray
-    action: int
-    reward: float
-    next_state: np.ndarray
-    terminated: bool
-    truncated: bool
-
-
-class ReplayBuffer:
-    """Буфер снижает корреляцию между соседними обучающими примерами."""
-
-    def __init__(self, capacity: int, seed: int) -> None:
-        self.data: list[Transition] = []
-        self.capacity = capacity
-        self.position = 0
-        self.rng = random.Random(seed)
-
-    def __len__(self) -> int:
-        return len(self.data)
-
-    def add(self, transition: Transition) -> None:
-        item = transition._replace(state=transition.state.copy(),
-                                   next_state=transition.next_state.copy())
-        if len(self.data) < self.capacity:
-            self.data.append(item)
-        else:
-            self.data[self.position] = item
-        self.position = (self.position + 1) % self.capacity
-
-    def sample(self, size: int, device: torch.device) -> tuple[torch.Tensor, ...]:
-        batch = self.rng.sample(self.data, size)
-        s, a, r, ns, terminal, _ = zip(*batch)
-        # truncated намеренно не входит в маску Беллмана.
-        return tuple(torch.as_tensor(x, dtype=d, device=device) for x, d in (
-            (np.stack(s), torch.float32), (a, torch.long), (r, torch.float32),
-            (np.stack(ns), torch.float32), (terminal, torch.bool)))
+### Неудача на линейной модели, которая быстро завершает попытку
+```
+python -m src.main --demo --device cpu --checkpoint "results/result_extended/20261212_120435_179d2eec/architectures/linear/seed_44/episode_2000.pt"
 ```
 
-### `src/core/trainer.py`
-
-```python
-"""Обучение одного агента и сохранение контрольных точек."""
-from dataclasses import asdict
-from pathlib import Path
-from time import perf_counter
-import numpy as np
-import torch
-from tqdm import trange
-from src.config import Config
-from src.core.environment import make_env
-from src.core.evaluator import evaluate
-from src.core.replay_buffer import Transition
-from src.plugins.agents import DQNAgent
-from src.utils.metrics import episode_metrics
-from src.utils.runtime import seed_everything
-from src.utils.storage import write_csv, write_json
-
-
-def train(config: Config, architecture: str, seed: int, device: torch.device,
-          directory: Path, experiment: str, label: str) -> dict:
-    """Фиксированный бюджет, без досрочного выбора лучшей тестовой модели."""
-    directory.mkdir(parents=True, exist_ok=False)
-    seed_everything(seed, config.cpu_threads)
-    agent = DQNAgent(architecture, config, device, seed)
-    metadata = dict(experiment=experiment, label=label, architecture=architecture,
-                    seed=seed, device=str(device), config=asdict(config))
-    write_json(directory / 'config.json', metadata)
-    env = make_env()
-    history, rewards = [], []
-    steps = 0
-    epsilon = config.epsilon_start
-    elapsed = 0.0
-    points = set(config.checkpoints) | {config.episodes}
-    convergence = None
-    try:
-        env.action_space.seed(seed)
-        for episode in trange(1, config.episodes + 1, desc=f'{label} seed={seed}'):
-            if device.type == 'cuda':
-                torch.cuda.synchronize(device)
-            start = perf_counter()
-            state, _ = env.reset(seed=seed if episode == 1 else None)
-            total, length, losses = 0.0, 0, []
-            while True:
-                action = agent.act(state, epsilon)
-                next_state, reward, terminated, truncated, _ = env.step(action)
-                agent.buffer.add(Transition(state, action, reward, next_state, terminated, truncated))
-                loss = agent.optimize()
-                if loss is not None:
-                    losses.append(loss)
-                steps += 1
-                length += 1
-                total += reward
-                if steps % config.target_update == 0:
-                    agent.sync_target()
-                state = next_state
-                if terminated or truncated:
-                    break
-            if device.type == 'cuda':
-                torch.cuda.synchronize(device)
-            elapsed += perf_counter() - start
-            rewards.append(total)
-            rolling = float(np.mean(rewards[-config.window:]))
-            if convergence is None and episode >= config.window and rolling >= config.convergence:
-                convergence = episode
-            history.append(dict(episode=episode, reward=total, length=length,
-                                rolling_reward=rolling, loss=float(np.mean(losses)) if losses else None,
-                                updates=len(losses), epsilon=epsilon, env_steps=steps,
-                                training_seconds=elapsed))
-            # Уменьшение epsilon один раз после каждого эпизода.
-            epsilon = max(config.epsilon_min, epsilon * config.epsilon_decay)
-            if episode in points:
-                checkpoint = directory / f'episode_{episode}.pt'
-                torch.save(dict(online=agent.online.state_dict(), architecture=architecture,
-                                config=asdict(config), seed=seed, episode=episode), checkpoint)
-                write_csv(directory / 'history.csv', history)
-                metrics, rows = evaluate(agent, config)
-                write_csv(directory / f'eval_{episode}.csv', rows)
-                result = dict(experiment=experiment, label=label, architecture=architecture,
-                              seed=seed, episode=episode, device=str(device),
-                              parameters=agent.online.parameter_count, training_seconds=elapsed,
-                              env_steps=steps, convergence_episode=convergence,
-                              converged=convergence is not None, checkpoint=checkpoint.name,
-                              training_metrics=episode_metrics(rewards, [h['length'] for h in history], config.max_steps),
-                              **metrics)
-                write_json(directory / f'metrics_{episode}.json', result)
-                if episode == config.episodes:
-                    write_json(directory / 'metrics.json', result)
-            elif episode % 10 == 0:
-                write_csv(directory / 'history.csv', history)
-    finally:
-        env.close()
-    return result
+### Успешная Medium MLP (seed 44)
+```
+python -m src.main --demo --device cpu --checkpoint "results/result_extended/20261212_120435_179d2eec/architectures/medium/seed_44/episode_2000.pt"
 ```
 
-### `src/core/evaluator.py`
-
-```python
-"""Независимая оценка фиксированной стратегии."""
-from pathlib import Path
-import torch
-from src.config import Config
-from src.core.environment import make_env
-from src.plugins.agents import Agent, DQNAgent, RandomAgent
-from src.utils.metrics import episode_metrics
-
-
-def evaluate(agent: Agent, config: Config, render: bool = False) -> tuple[dict, list[dict]]:
-    """Жадная оценка без оптимизации и записи переходов в память."""
-    env = make_env(render)
-    network = agent.online if isinstance(agent, DQNAgent) else None
-    training = network.training if network is not None else False
-    if network is not None:
-        network.eval()
-    rows = []
-    try:
-        with torch.no_grad():
-            for i in range(config.eval_episodes):
-                seed = config.eval_seed + i
-                state, _ = env.reset(seed=seed)
-                env.action_space.seed(seed)
-                if isinstance(agent, RandomAgent):
-                    agent.rng.seed(seed)
-                reward_sum, steps = 0.0, 0
-                while True:
-                    state, reward, terminated, truncated, _ = env.step(agent.act(state))
-                    reward_sum += reward
-                    steps += 1
-                    if terminated or truncated:
-                        break
-                rows.append(dict(episode=i + 1, seed=seed, reward=reward_sum, length=steps))
-    finally:
-        env.close()
-        if network is not None:
-            network.train(training)
-    return episode_metrics([r['reward'] for r in rows], [r['length'] for r in rows], config.max_steps), rows
-
-
-def load_agent(path: Path, device: torch.device) -> tuple[DQNAgent, Config]:
-    """Восстанавливает архитектуру и веса из собственного checkpoint."""
-    data = torch.load(path, map_location=device, weights_only=True)
-    config = Config(**data['config'])
-    agent = DQNAgent(data['architecture'], config, device, data['seed'])
-    agent.online.load_state_dict(data['online'])
-    agent.sync_target()
-    return agent, config
+### Метрики по 100 отдельным проверочным эпизодам (без обучения)
+```
+python -m src.main --evaluate --device cpu --checkpoint "results/result_extended/20261212_120435_179d2eec/architectures/medium/seed_44/episode_2000.pt"
 ```
