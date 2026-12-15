@@ -1,0 +1,44 @@
+{
+  "architectures": [
+    "linear",
+    "small",
+    "medium",
+    "deep"
+  ],
+  "seeds": [
+    42
+  ],
+  "episodes": 5,
+  "eval_episodes": 3,
+  "eval_seed": 10000,
+  "learning_rate": 0.001,
+  "gamma": 0.99,
+  "batch_size": 8,
+  "buffer_size": 1000,
+  "warmup": 8,
+  "epsilon_start": 1.0,
+  "epsilon_min": 0.01,
+  "epsilon_decay": 0.995,
+  "target_update": 20,
+  "max_steps": 500,
+  "window": 50,
+  "convergence": 475.0,
+  "checkpoints": [
+    2,
+    5
+  ],
+  "learning_rates": [
+    0.0001,
+    0.0005,
+    0.001,
+    0.005
+  ],
+  "epsilon_decays": [
+    0.99,
+    0.995,
+    0.999
+  ],
+  "device": "auto",
+  "results": "results_quick",
+  "cpu_threads": 1
+}
