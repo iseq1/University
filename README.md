@@ -10,7 +10,7 @@
   2) [Обучение на марковских процессах](https://github.com/iseq1/University/tree/main/VI%20course/Reinforcement%20learning/II%20lab)
   3) [Исследование метода Монте-Карло](http://github.com/iseq1/University/tree/main/VI%20course/Reinforcement%20learning/III%20lab)
   4) [Исследование методов Q-обучения](https://github.com/iseq1/University/tree/main/VI%20course/Reinforcement%20learning/IV%20lab)
-  5) -
+  5) [Исследование методов Q-обучения с помощью аппроксимации функции оценки состояний и действий](https://github.com/iseq1/University/tree/main/VI%20course/Reinforcement%20learning/V%20lab)
 ### Обработка естественного языка (Python)
   1) [Геймерский паспорт](https://github.com/iseq1/University/tree/main/VI%20course/Natural%20Language%20Processing/NLP-proj)
 ### Компьютерное зрение (Python)
