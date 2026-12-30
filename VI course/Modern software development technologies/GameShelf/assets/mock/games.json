@@ -1,0 +1,412 @@
+[
+  {
+    "id": 1,
+    "title": "Cyberpunk 2077",
+    "description": "Ролевая игра в открытом мире Найт-Сити, где решения героя влияют на развитие истории.",
+    "genre": "RPG",
+    "release_year": 2020,
+    "developer": "CD Projekt Red",
+    "rating": 9.0,
+    "platforms": [
+      "PC",
+      "PS5",
+      "Xbox Series X/S"
+    ],
+    "image": "assets/images/game_01.jpg"
+  },
+  {
+    "id": 2,
+    "title": "The Witcher 3: Wild Hunt",
+    "description": "Геральт отправляется на поиски Цири в большом фэнтезийном мире.",
+    "genre": "RPG",
+    "release_year": 2015,
+    "developer": "CD Projekt Red",
+    "rating": 9.6,
+    "platforms": [
+      "PC",
+      "PS4",
+      "PS5",
+      "Xbox One",
+      "Xbox Series X/S",
+      "Switch"
+    ],
+    "image": "assets/images/game_02.jpg"
+  },
+  {
+    "id": 3,
+    "title": "Baldur’s Gate 3",
+    "description": "Партийная ролевая игра по правилам Dungeons & Dragons с пошаговыми сражениями.",
+    "genre": "RPG",
+    "release_year": 2023,
+    "developer": "Larian Studios",
+    "rating": 9.5,
+    "platforms": [
+      "PC",
+      "PS5",
+      "Xbox Series X/S",
+      "macOS"
+    ],
+    "image": "assets/images/game_03.jpg"
+  },
+  {
+    "id": 4,
+    "title": "The Elder Scrolls V: Skyrim Special Edition",
+    "description": "Исследование Скайрима, развитие персонажа и путешествия по открытому миру.",
+    "genre": "RPG",
+    "release_year": 2016,
+    "developer": "Bethesda Game Studios",
+    "rating": 9.1,
+    "platforms": [
+      "PC",
+      "PS4",
+      "PS5",
+      "Xbox One",
+      "Xbox Series X/S",
+      "Switch"
+    ],
+    "image": "assets/images/game_04.jpg"
+  },
+  {
+    "id": 5,
+    "title": "God of War",
+    "description": "Кратос и Атрей путешествуют по миру скандинавской мифологии.",
+    "genre": "Action",
+    "release_year": 2018,
+    "developer": "Santa Monica Studio",
+    "rating": 9.3,
+    "platforms": [
+      "PC",
+      "PS4"
+    ],
+    "image": "assets/images/game_05.jpg"
+  },
+  {
+    "id": 6,
+    "title": "Control",
+    "description": "Джесси Фейден исследует загадочное бюро и управляет сверхъестественными силами.",
+    "genre": "Action",
+    "release_year": 2019,
+    "developer": "Remedy Entertainment",
+    "rating": 8.7,
+    "platforms": [
+      "PC",
+      "PS4",
+      "PS5",
+      "Xbox One",
+      "Xbox Series X/S"
+    ],
+    "image": "assets/images/game_06.jpg"
+  },
+  {
+    "id": 7,
+    "title": "Sekiro: Shadows Die Twice",
+    "description": "Приключение синоби в вымышленной Японии эпохи Сэнгоку.",
+    "genre": "Action",
+    "release_year": 2019,
+    "developer": "FromSoftware",
+    "rating": 9.2,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One"
+    ],
+    "image": "assets/images/game_07.jpg"
+  },
+  {
+    "id": 8,
+    "title": "DOOM Eternal",
+    "description": "Динамичный шутер с быстрыми боями и управлением ресурсами.",
+    "genre": "Action",
+    "release_year": 2020,
+    "developer": "id Software",
+    "rating": 8.9,
+    "platforms": [
+      "PC",
+      "PS4",
+      "PS5",
+      "Xbox One",
+      "Xbox Series X/S",
+      "Switch"
+    ],
+    "image": "assets/images/game_08.jpg"
+  },
+  {
+    "id": 9,
+    "title": "Red Dead Redemption 2",
+    "description": "История Артура Моргана и банды на закате эпохи Дикого Запада.",
+    "genre": "Adventure",
+    "release_year": 2018,
+    "developer": "Rockstar Games",
+    "rating": 9.7,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One"
+    ],
+    "image": "assets/images/game_09.jpg"
+  },
+  {
+    "id": 10,
+    "title": "Stray",
+    "description": "Кот исследует город роботов и ищет путь домой.",
+    "genre": "Adventure",
+    "release_year": 2022,
+    "developer": "BlueTwelve Studio",
+    "rating": 8.5,
+    "platforms": [
+      "PC",
+      "PS4",
+      "PS5",
+      "Xbox One",
+      "Xbox Series X/S",
+      "Switch"
+    ],
+    "image": "assets/images/game_10.jpg"
+  },
+  {
+    "id": 11,
+    "title": "Life is Strange",
+    "description": "История Макс, способной перематывать время и менять последствия решений.",
+    "genre": "Adventure",
+    "release_year": 2015,
+    "developer": "Dontnod Entertainment",
+    "rating": 8.8,
+    "platforms": [
+      "PC",
+      "PS3",
+      "PS4",
+      "Xbox 360",
+      "Xbox One"
+    ],
+    "image": "assets/images/game_11.jpg"
+  },
+  {
+    "id": 12,
+    "title": "Firewatch",
+    "description": "Наблюдатель за лесными пожарами исследует загадочные события в Вайоминге.",
+    "genre": "Adventure",
+    "release_year": 2016,
+    "developer": "Campo Santo",
+    "rating": 8.4,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One",
+      "Switch",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_12.jpg"
+  },
+  {
+    "id": 13,
+    "title": "Hades",
+    "description": "Загрей пытается выбраться из подземного царства, развивая способности между попытками.",
+    "genre": "Roguelike",
+    "release_year": 2020,
+    "developer": "Supergiant Games",
+    "rating": 9.2,
+    "platforms": [
+      "PC",
+      "PS4",
+      "PS5",
+      "Xbox One",
+      "Xbox Series X/S",
+      "Switch",
+      "macOS"
+    ],
+    "image": "assets/images/game_13.jpg"
+  },
+  {
+    "id": 14,
+    "title": "Dead Cells",
+    "description": "Платформер с процедурными уровнями и разнообразными видами оружия.",
+    "genre": "Roguelike",
+    "release_year": 2018,
+    "developer": "Motion Twin",
+    "rating": 8.9,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One",
+      "Switch",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_14.jpg"
+  },
+  {
+    "id": 15,
+    "title": "The Binding of Isaac: Rebirth",
+    "description": "Исследование случайно создаваемых подземелий и сбор предметов.",
+    "genre": "Roguelike",
+    "release_year": 2014,
+    "developer": "Nicalis / Edmund McMillen",
+    "rating": 9.0,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Switch",
+      "Xbox One",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_15.jpg"
+  },
+  {
+    "id": 16,
+    "title": "Risk of Rain 2",
+    "description": "Трёхмерная игра с нарастающей сложностью и сбором усиливающих предметов.",
+    "genre": "Roguelike",
+    "release_year": 2020,
+    "developer": "Hopoo Games",
+    "rating": 8.8,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One",
+      "Switch"
+    ],
+    "image": "assets/images/game_16.jpg"
+  },
+  {
+    "id": 17,
+    "title": "Stardew Valley",
+    "description": "Развитие фермы, знакомство с жителями и исследование окрестностей.",
+    "genre": "Simulation / Strategy",
+    "release_year": 2016,
+    "developer": "ConcernedApe",
+    "rating": 9.4,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One",
+      "Switch",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_17.jpg"
+  },
+  {
+    "id": 18,
+    "title": "Sid Meier’s Civilization VI",
+    "description": "Пошаговое развитие цивилизации от древности до современности.",
+    "genre": "Simulation / Strategy",
+    "release_year": 2016,
+    "developer": "Firaxis Games",
+    "rating": 8.6,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One",
+      "Switch",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_18.jpg"
+  },
+  {
+    "id": 19,
+    "title": "Cities: Skylines",
+    "description": "Строительство города, управление транспортом, бюджетом и инфраструктурой.",
+    "genre": "Simulation / Strategy",
+    "release_year": 2015,
+    "developer": "Colossal Order",
+    "rating": 8.5,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One",
+      "Switch",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_19.jpg"
+  },
+  {
+    "id": 20,
+    "title": "Factorio",
+    "description": "Автоматизация производства, проектирование конвейеров и логистики.",
+    "genre": "Simulation / Strategy",
+    "release_year": 2020,
+    "developer": "Wube Software",
+    "rating": 9.4,
+    "platforms": [
+      "PC",
+      "Switch",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_20.jpg"
+  },
+  {
+    "id": 21,
+    "title": "Portal 2",
+    "description": "Решение пространственных головоломок с помощью портальной пушки.",
+    "genre": "Puzzle / Platformer",
+    "release_year": 2011,
+    "developer": "Valve",
+    "rating": 9.5,
+    "platforms": [
+      "PC",
+      "PS3",
+      "Xbox 360",
+      "Switch",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_21.jpg"
+  },
+  {
+    "id": 22,
+    "title": "The Witness",
+    "description": "Исследование острова и решение взаимосвязанных логических головоломок.",
+    "genre": "Puzzle / Platformer",
+    "release_year": 2016,
+    "developer": "Thekla, Inc.",
+    "rating": 8.5,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One",
+      "macOS"
+    ],
+    "image": "assets/images/game_22.jpg"
+  },
+  {
+    "id": 23,
+    "title": "Celeste",
+    "description": "Точный платформер о восхождении на гору и преодолении трудностей.",
+    "genre": "Puzzle / Platformer",
+    "release_year": 2018,
+    "developer": "Maddy Makes Games",
+    "rating": 9.1,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One",
+      "Switch",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_23.jpg"
+  },
+  {
+    "id": 24,
+    "title": "Hollow Knight",
+    "description": "Исследование подземного королевства в атмосферной метроидвании.",
+    "genre": "Puzzle / Platformer",
+    "release_year": 2017,
+    "developer": "Team Cherry",
+    "rating": 9.4,
+    "platforms": [
+      "PC",
+      "PS4",
+      "Xbox One",
+      "Switch",
+      "macOS",
+      "Linux"
+    ],
+    "image": "assets/images/game_24.jpg"
+  }
+]

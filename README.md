@@ -23,6 +23,8 @@
   1) [Обзорная презентация блокчейн-сети Avalanche (AVAX)](https://github.com/iseq1/University/tree/main/VI%20course/Distributed%20Ledger%20Technologies%20(Blockchain)/AVAX-presentation)
   2) [Смарт-контракты блокчейн-сети Avalanche (AVAX)](https://github.com/iseq1/University/tree/main/VI%20course/Distributed%20Ledger%20Technologies%20(Blockchain)/AVAX-client/src/contracts)
   3) [Клиент для взаимодействия с блокчейн-сетью Avalanche (AVAX)](https://github.com/iseq1/University/tree/main/VI%20course/Distributed%20Ledger%20Technologies%20(Blockchain)/AVAX-client)
+### Современные технологии разработки ПО (Dart + Flutter) 
+  1) [Мобильное приложение учета игровой активности](https://github.com/iseq1/University/tree/main/VI%20course/Modern%20software%20development%20technologies/GameShelf)
 ### НИР (-)
   1) [Третий семестр.](https://github.com/iseq1/University/tree/main/VI%20course/Research/III%20sem)
 
